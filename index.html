@@ -1,0 +1,2954 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b4619" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>Shakti Infotech — CRM &amp; Field Service Management</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Font Awesome 6 Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <!-- Barcode / QR Code Camera Scanner -->
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    html, body {
+      font-family: 'Inter', sans-serif;
+      max-width: 100vw;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+      scroll-behavior: smooth;
+      background-color: #f8fafc;
+    }
+    .brand-bg-green { background-color: #0b4619; }
+    .brand-text-green { color: #0b4619; }
+    .brand-bg-red { background-color: #C8102E; }
+    .brand-text-red { color: #C8102E; }
+    button {
+      transition: transform 120ms ease, background-color 150ms ease, box-shadow 150ms ease;
+    }
+    button:active { transform: scale(0.98); }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    #mobileBottomNav {
+      padding-bottom: max(0.4rem, env(safe-area-inset-bottom));
+    }
+    @media (max-width: 640px) {
+      body { padding-bottom: calc(5.5rem + env(safe-area-inset-bottom)); }
+      input, select, textarea { font-size: 16px !important; }
+      button, a, label { touch-action: manipulation; }
+      button:not(.col-span-1) { min-height: 36px; }
+      #printArea { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+      #printArea table { min-width: 520px; }
+      .quote-row, .charge-row, .asset-row {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 0.5rem !important;
+        padding: 0.65rem;
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 0.85rem;
+      }
+      .quote-row > *, .charge-row > *, .asset-row > * { grid-column: span 1 / span 1 !important; }
+      .quote-row > input:first-child, .charge-row > input:first-child, .asset-row > input:first-child { grid-column: span 2 / span 2 !important; }
+      .quote-row > button, .charge-row > button, .asset-row > button {
+        grid-column: span 2 / span 2 !important;
+        justify-self: end;
+        padding: 0.35rem 0.85rem;
+        background: #fef2f2;
+        border-radius: 0.5rem;
+      }
+    }
+    @media print {
+      body * { visibility: hidden !important; }
+      #printArea, #printArea * { visibility: visible !important; }
+      #printArea {
+        position: fixed !important;
+        left: 0 !important;
+        top: 0 !important;
+        width: 100% !important;
+        background: #ffffff !important;
+        padding: 20px !important;
+        box-shadow: none !important;
+        border: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen">
+
+  <!-- ==================== GLOBAL TOAST CONTAINER ==================== -->
+  <div id="toastContainer" class="fixed top-4 right-4 z-[100] flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
+
+  <!-- ==================== DATALISTS FOR AUTOFILL ==================== -->
+  <datalist id="customerNamesDatalist"></datalist>
+
+  <!-- ==================== 1. LOGIN SCREEN ==================== -->
+  <div id="loginScreen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-slate-100 via-white to-emerald-50">
+    <div class="w-full max-w-md bg-white rounded-3xl shadow-xl border border-slate-200/80 overflow-hidden">
+      <div class="p-7 pb-4 text-center border-b border-slate-100 bg-white">
+        <div id="loginLogoContainer" class="flex justify-center mb-3"></div>
+        <h1 class="text-lg font-extrabold text-slate-900 tracking-tight">CRM &amp; Field Service Management</h1>
+        <p class="text-xs text-slate-500 mt-1">CCTV Surveillance &bull; IT Hardware &bull; Repair &amp; Installation</p>
+      </div>
+      <form id="loginForm" class="p-7 space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">Username</label>
+          <div class="relative">
+            <i class="fa-solid fa-user absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+            <input id="loginUser" type="text" required autocomplete="username" placeholder="Enter username"
+              class="w-full rounded-xl border border-slate-300 pl-9 pr-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#0b4619]" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">Password / PIN</label>
+          <div class="relative">
+            <i class="fa-solid fa-lock absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+            <input id="loginPass" type="password" required autocomplete="current-password" placeholder="Enter password"
+              class="w-full rounded-xl border border-slate-300 pl-9 pr-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#0b4619]" />
+          </div>
+        </div>
+        <p id="loginError" class="hidden text-xs font-semibold text-red-600 bg-red-50 border border-red-200 rounded-xl px-3 py-2"></p>
+        <button type="submit" class="w-full py-3 rounded-xl brand-bg-green text-white font-bold text-sm hover:bg-[#083513] shadow-md flex items-center justify-center gap-2">
+          <i class="fa-solid fa-right-to-bracket"></i> Sign In
+        </button>
+        <div class="text-center pt-2">
+          <p class="text-[11px] text-slate-400">116, Bhoomi Square, Sector 19D, Vashi, Navi Mumbai</p>
+          <p class="text-[11px] text-slate-500 font-semibold mt-0.5">Ph: 9702241234 &bull; GSTIN: 27AJHPB3740L1Z8</p>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== 2. MAIN APP SHELL ==================== -->
+  <div id="appShell" class="hidden min-h-screen flex flex-col">
+    <!-- Top Header -->
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+      <div class="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div id="headerLogoContainer" class="shrink-0 cursor-pointer" onclick="switchTab(isAdmin() ? 'dashboard' : 'tickets')"></div>
+        </div>
+        <div class="flex items-center gap-2 sm:gap-3">
+          <span id="userBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-[11px] font-bold text-emerald-900">
+            <i class="fa-solid fa-circle-user text-emerald-600"></i> <span id="userBadgeName">Owner</span>
+          </span>
+          <button type="button" onclick="logout()" class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-bold text-slate-700 hover:bg-red-50 hover:text-red-700 hover:border-red-200 flex items-center gap-1.5">
+            <i class="fa-solid fa-power-off"></i> <span class="hidden sm:inline">Logout</span>
+          </button>
+        </div>
+      </div>
+      <!-- Scrollable Nav Tabs -->
+      <nav class="bg-slate-50 border-t border-slate-200/80 overflow-x-auto no-scrollbar">
+        <div id="navTabs" class="max-w-7xl mx-auto px-3 sm:px-6 flex items-center gap-1 py-1.5 whitespace-nowrap"></div>
+      </nav>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5">
+
+      <!-- 1. DASHBOARD VIEW -->
+      <section id="view-dashboard" class="hidden space-y-6">
+        <div class="bg-gradient-to-r from-[#0b4619] via-[#0e5a20] to-[#133b22] rounded-3xl p-5 sm:p-6 text-white shadow-lg flex flex-wrap items-center justify-between gap-4">
+          <div class="space-y-1">
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/15 text-[11px] font-semibold tracking-wide">
+              <i class="fa-solid fa-shield-halved text-emerald-300"></i> Shakti Infotech Command Center
+            </div>
+            <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight">Business Dashboard</h2>
+            <p class="text-xs text-emerald-100/90 max-w-xl">Live overview of sales pipeline, quotations, field service tickets, AMC renewals &amp; collections.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="openLeadModal()" class="px-4 py-2.5 rounded-xl bg-[#C8102E] text-white text-xs font-bold hover:bg-red-700 flex items-center gap-2 shadow-md">
+              <i class="fa-solid fa-user-plus"></i> New Lead
+            </button>
+            <button type="button" onclick="openQuoteModal()" class="px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 text-white text-xs font-bold flex items-center gap-2">
+              <i class="fa-solid fa-file-invoice"></i> New Quote
+            </button>
+            <button type="button" onclick="openTicketModal()" class="px-4 py-2.5 rounded-xl bg-white text-[#0b4619] text-xs font-bold hover:bg-emerald-50 flex items-center gap-2 shadow-md">
+              <i class="fa-solid fa-plus"></i> New Ticket
+            </button>
+          </div>
+        </div>
+
+        <!-- KPI Grid -->
+        <div id="kpiGrid" class="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3.5"></div>
+
+        <!-- Alerts: Today's Follow-ups & AMCs Expiring in 30 Days -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="bg-gradient-to-br from-blue-50 to-white rounded-2xl border border-blue-200/80 shadow-sm p-5">
+            <div class="flex items-center justify-between mb-3.5">
+              <h3 class="text-sm font-bold text-blue-950 flex items-center gap-2">
+                <span class="h-8 w-8 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center"><i class="fa-solid fa-calendar-day"></i></span>
+                Today's Follow-ups (Leads)
+              </h3>
+              <button type="button" onclick="switchTab('leads')" class="text-xs font-bold text-blue-700 hover:underline">Open Pipeline &rarr;</button>
+            </div>
+            <div id="dashTodayFollowups" class="space-y-2.5 text-xs"></div>
+          </div>
+
+          <div class="bg-gradient-to-br from-amber-50 to-white rounded-2xl border border-amber-200/80 shadow-sm p-5">
+            <div class="flex items-center justify-between mb-3.5">
+              <h3 class="text-sm font-bold text-amber-950 flex items-center gap-2">
+                <span class="h-8 w-8 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center"><i class="fa-solid fa-shield-halved"></i></span>
+                AMCs Expiring in 30 Days
+              </h3>
+              <button type="button" onclick="switchTab('customers')" class="text-xs font-bold text-amber-800 hover:underline">Open Directory &rarr;</button>
+            </div>
+            <div id="dashAmcAlerts" class="space-y-2.5 text-xs"></div>
+          </div>
+        </div>
+
+        <!-- Operational Highlights -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+            <div class="flex items-center justify-between mb-3.5">
+              <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+                <span class="h-8 w-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center"><i class="fa-solid fa-bolt"></i></span>
+                Open &amp; Assigned Tickets
+              </h3>
+              <button type="button" onclick="switchTab('tickets')" class="text-xs font-bold brand-text-green hover:underline">View All &rarr;</button>
+            </div>
+            <div id="dashOpenTickets" class="space-y-2.5 text-xs"></div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+            <div class="flex items-center justify-between mb-3.5">
+              <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+                <span class="h-8 w-8 rounded-lg bg-red-50 brand-text-red flex items-center justify-center"><i class="fa-solid fa-indian-rupee-sign"></i></span>
+                Pending Payment Follow-ups
+              </h3>
+              <button type="button" onclick="switchTab('visits')" class="text-xs font-bold brand-text-green hover:underline">View All &rarr;</button>
+            </div>
+            <div id="dashPendingPayments" class="space-y-2.5 text-xs"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. LEADS / CRM VIEW -->
+      <section id="view-leads" class="hidden space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg sm:text-xl font-bold text-slate-900">Leads &amp; CRM Pipeline</h2>
+            <p class="text-xs text-slate-500">Track new inquiries from survey to quotation and conversion.</p>
+          </div>
+          <button type="button" onclick="openLeadModal()" class="px-3.5 py-2 rounded-xl brand-bg-green text-white text-xs font-semibold hover:bg-[#083513] flex items-center gap-1.5 shadow-sm">
+            <i class="fa-solid fa-plus"></i> Add Lead
+          </button>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <input id="leadSearch" oninput="renderLeads()" type="text" placeholder="Search lead name, phone, interest..." class="flex-1 min-w-[200px] rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[#0b4619]" />
+          <select id="leadStageFilter" onchange="renderLeads()" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs">
+            <option value="ALL">All Stages</option>
+            <option value="New Lead">New Lead</option>
+            <option value="Site Survey">Site Survey</option>
+            <option value="Quotation Sent">Quotation Sent</option>
+            <option value="Won (Installed)">Won (Installed)</option>
+            <option value="Lost">Lost</option>
+          </select>
+        </div>
+        <div id="leadsList" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5"></div>
+      </section>
+
+      <!-- 2B. QUOTATIONS VIEW -->
+      <section id="view-quotations" class="hidden space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg sm:text-xl font-bold text-slate-900">Quotations &amp; Estimates</h2>
+            <p class="text-xs text-slate-500">Generate branded PDF quotes with optional GST, share on WhatsApp, or convert to tickets.</p>
+          </div>
+          <button type="button" onclick="openQuoteModal()" class="px-3.5 py-2 rounded-xl brand-bg-green text-white text-xs font-semibold hover:bg-[#083513] flex items-center gap-1.5 shadow-sm">
+            <i class="fa-solid fa-plus"></i> New Quotation
+          </button>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <input id="quoteSearch" oninput="renderQuotations()" type="text" placeholder="Search quote #, customer, phone..." class="flex-1 min-w-[200px] rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[#0b4619]" />
+          <select id="quoteStatusFilter" onchange="renderQuotations()" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs">
+            <option value="ALL">All Status</option>
+            <option value="Draft">Draft</option>
+            <option value="Sent">Sent</option>
+            <option value="Approved">Approved</option>
+            <option value="Rejected">Rejected</option>
+            <option value="Converted">Converted</option>
+          </select>
+        </div>
+        <div id="quotationsList" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5"></div>
+      </section>
+
+      <!-- 3. CUSTOMERS & AMC DIRECTORY VIEW -->
+      <section id="view-customers" class="hidden space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg sm:text-xl font-bold text-slate-900">AMC Management</h2>
+            <p class="text-xs text-slate-500">Track Annual Maintenance Contracts, expiry alerts, renewal values &amp; scheduled AMC visits.</p>
+          </div>
+          <button id="addCustomerBtn" type="button" onclick="openCustomerModal()" class="px-3.5 py-2 rounded-xl brand-bg-green text-white text-xs font-semibold hover:bg-[#083513] flex items-center gap-1.5 shadow-sm">
+            <i class="fa-solid fa-plus"></i> Add AMC Customer
+          </button>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <input id="customerSearch" oninput="renderCustomers()" type="text" placeholder="Search AMC customer, phone, address, brand..." class="flex-1 min-w-[200px] rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[#0b4619]" />
+          <select id="customerAmcFilter" onchange="renderCustomers()" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold">
+            <option value="ALL">All AMC Contracts</option>
+            <option value="ACTIVE">Active AMC</option>
+            <option value="EXPIRING">Expiring Soon (&le;30d)</option>
+            <option value="EXPIRED">Expired AMC</option>
+          </select>
+        </div>
+        <div id="customersList" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5"></div>
+      </section>
+
+      <!-- 3B. DEDICATED CUSTOMER DETAILS TAB VIEW -->
+      <section id="view-customer-detail" class="hidden space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5">
+            <button type="button" onclick="switchTab('customers')" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-700 hover:bg-slate-50 flex items-center gap-1.5">
+              <i class="fa-solid fa-arrow-left"></i> Back
+            </button>
+            <div>
+              <h2 id="custDetailTabTitle" class="text-lg sm:text-xl font-bold text-slate-900">Customer Details</h2>
+              <p class="text-xs text-slate-500">Full profile, AMC, warranty serials, quotations, invoices &amp; service reports.</p>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="custDetailSwitcher" onchange="openCustomerDetail(this.value)" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-800 max-w-[220px]"></select>
+            <button type="button" onclick="openCustomerModal()" class="px-3.5 py-2 rounded-xl brand-bg-green text-white text-xs font-semibold hover:bg-[#083513] flex items-center gap-1.5 shadow-sm">
+              <i class="fa-solid fa-user-plus"></i> Add Customer
+            </button>
+          </div>
+        </div>
+        <div id="customerDetailTabBody" class="space-y-4 text-xs"></div>
+      </section>
+
+      <!-- 4. PRODUCTS & SERVICES CATALOG VIEW -->
+      <section id="view-products" class="hidden space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg sm:text-xl font-bold text-slate-900">Products &amp; Services Catalog</h2>
+            <p class="text-xs text-slate-500">CCTV Systems, Computer Parts, Laptops, Laptop Parts, Repair, and Software &amp; Hardware Installation.</p>
+          </div>
+          <button type="button" onclick="openProductModal()" class="px-3.5 py-2 rounded-xl brand-bg-green text-white text-xs font-semibold hover:bg-[#083513] flex items-center gap-1.5 shadow-sm">
+            <i class="fa-solid fa-plus"></i> Add Item
+          </button>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <input id="productSearch" oninput="renderProducts()" type="text" placeholder="Search product or service..." class="flex-1 min-w-[200px] rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[#0b4619]" />
+          <select id="productCategoryFilter" onchange="renderProducts()" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs">
+            <option value="ALL">All Categories</option>
+            <option value="CCTV Camera System">CCTV Camera System</option>
+            <option value="Computer Parts">Computer Parts</option>
+            <option value="Laptops">Laptops</option>
+            <option value="Laptop Parts">Laptop Parts</option>
+            <option value="Repair & Services">Repair &amp; Services</option>
+            <option value="Software & Hardware Installation">Software &amp; Hardware Installation</option>
+          </select>
+        </div>
+        <div id="productsList" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5"></div>
+      </section>
+
+      <!-- 5. TICKETS VIEW -->
+      <section id="view-tickets" class="hidden space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg sm:text-xl font-bold text-slate-900">Service Tickets</h2>
+            <p class="text-xs text-slate-500">Assign and track field service calls, installations, repairs, and AMC visits.</p>
+          </div>
+          <button id="addTicketBtn" type="button" onclick="openTicketModal()" class="px-3.5 py-2 rounded-xl brand-bg-green text-white text-xs font-semibold hover:bg-[#083513] flex items-center gap-1.5 shadow-sm">
+            <i class="fa-solid fa-plus"></i> New Ticket
+          </button>
+        </div>
+        <!-- Ticket Summary KPIs -->
+        <div id="ticketStatsBar" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+        <!-- Search & Filters -->
+        <div class="flex flex-wrap items-center gap-2">
+          <input id="ticketSearch" oninput="renderTickets()" type="text" placeholder="Search ticket #, customer, phone, issue..." class="flex-1 min-w-[200px] rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[#0b4619]" />
+          <select id="ticketStatusFilter" onchange="renderTickets()" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold">
+            <option value="ALL">All Status</option>
+            <option value="Open">Open</option>
+            <option value="Assigned">Assigned</option>
+            <option value="In Progress">In Progress</option>
+            <option value="Completed">Completed</option>
+          </select>
+          <select id="ticketPriorityFilter" onchange="renderTickets()" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold">
+            <option value="ALL">All Priorities</option>
+            <option value="Urgent">Urgent</option>
+            <option value="High">High</option>
+            <option value="Normal">Normal</option>
+          </select>
+          <select id="ticketCategoryFilter" onchange="renderTickets()" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs">
+            <option value="ALL">All Categories</option>
+            <option value="CCTV Installation">CCTV Installation</option>
+            <option value="CCTV Repair">CCTV Repair</option>
+            <option value="AMC Service">AMC Service</option>
+            <option value="Computer / Laptop Repair">Computer / Laptop Repair</option>
+            <option value="Software & Hardware Installation">Software &amp; Hardware Installation</option>
+          </select>
+        </div>
+        <div id="ticketsList" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5"></div>
+      </section>
+
+      <!-- 6. VISITS & BILLING VIEW -->
+      <section id="view-visits" class="hidden space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg sm:text-xl font-bold text-slate-900">Field Visits &amp; Billing</h2>
+            <p class="text-xs text-slate-500">Log site visits with GPS, photos, customer signatures, GST billing, and printable PDF reports.</p>
+          </div>
+          <button type="button" onclick="openVisitModal()" class="px-3.5 py-2 rounded-xl brand-bg-green text-white text-xs font-semibold hover:bg-[#083513] flex items-center gap-1.5 shadow-sm">
+            <i class="fa-solid fa-plus"></i> Log Field Visit
+          </button>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <input id="visitSearch" oninput="renderVisits()" type="text" placeholder="Search invoice #, customer, work done..." class="flex-1 min-w-[200px] rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[#0b4619]" />
+          <select id="visitPaymentFilter" onchange="renderVisits()" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs">
+            <option value="ALL">All Payments</option>
+            <option value="Paid">Paid</option>
+            <option value="Partial">Partial</option>
+            <option value="Pending">Pending</option>
+            <option value="Non-Chargeable">Non-Chargeable</option>
+          </select>
+        </div>
+        <div id="visitsList" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5"></div>
+      </section>
+
+      <!-- 7. SETTINGS & BACKUP VIEW -->
+      <section id="view-settings" class="hidden space-y-4">
+        <div>
+          <h2 class="text-lg sm:text-xl font-bold text-slate-900">Settings, Branding &amp; Backup</h2>
+          <p class="text-xs text-slate-500">Manage Shakti Infotech logo, GSTIN, CSV exports, and local JSON backups.</p>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Branding / Logo -->
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-3">
+            <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+              <span class="h-8 w-8 rounded-xl bg-gradient-to-br from-[#C8102E] to-red-700 text-white flex items-center justify-center shadow-sm"><i class="fa-solid fa-image"></i></span>
+              Company Logo
+            </h3>
+            <div id="settingsLogoPreview" class="p-4 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-center"></div>
+            <div class="flex flex-wrap gap-2">
+              <label class="cursor-pointer px-3.5 py-2 rounded-xl brand-bg-green text-white text-xs font-semibold hover:bg-[#083513] flex items-center gap-1.5">
+                <i class="fa-solid fa-upload"></i> Upload Custom Logo
+                <input type="file" accept="image/*" class="hidden" onchange="handleLogoUpload(event)" />
+              </label>
+              <button type="button" onclick="resetLogo()" class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-50">
+                Use Default Shield Logo
+              </button>
+            </div>
+          </div>
+
+          <!-- CSV Exports -->
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-3">
+            <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+              <span class="h-8 w-8 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 text-white flex items-center justify-center shadow-sm"><i class="fa-solid fa-file-csv"></i></span>
+              Export CSV Reports
+            </h3>
+            <p class="text-xs text-slate-500">Download spreadsheet-ready CSV files for Excel or Google Sheets.</p>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+              <button type="button" onclick="exportCSV('tickets')" class="px-3 py-2.5 rounded-xl border border-amber-200 bg-amber-50/70 hover:bg-amber-100 text-xs font-bold text-amber-900 flex items-center justify-center gap-1.5"><i class="fa-solid fa-ticket text-amber-500"></i> Tickets</button>
+              <button type="button" onclick="exportCSV('visits')" class="px-3 py-2.5 rounded-xl border border-emerald-200 bg-emerald-50/70 hover:bg-emerald-100 text-xs font-bold text-emerald-900 flex items-center justify-center gap-1.5"><i class="fa-solid fa-receipt text-emerald-600"></i> Visits</button>
+              <button type="button" onclick="exportCSV('quotations')" class="px-3 py-2.5 rounded-xl border border-purple-200 bg-purple-50/70 hover:bg-purple-100 text-xs font-bold text-purple-900 flex items-center justify-center gap-1.5"><i class="fa-solid fa-file-invoice text-purple-600"></i> Quotes</button>
+              <button type="button" onclick="exportCSV('customers')" class="px-3 py-2.5 rounded-xl border border-indigo-200 bg-indigo-50/70 hover:bg-indigo-100 text-xs font-bold text-indigo-900 flex items-center justify-center gap-1.5"><i class="fa-solid fa-address-book text-indigo-600"></i> Customers</button>
+              <button type="button" onclick="exportCSV('leads')" class="px-3 py-2.5 rounded-xl border border-rose-200 bg-rose-50/70 hover:bg-rose-100 text-xs font-bold text-rose-900 flex items-center justify-center gap-1.5"><i class="fa-solid fa-filter text-rose-600"></i> Leads</button>
+              <button type="button" onclick="exportCSV('products')" class="px-3 py-2.5 rounded-xl border border-teal-200 bg-teal-50/70 hover:bg-teal-100 text-xs font-bold text-teal-900 flex items-center justify-center gap-1.5"><i class="fa-solid fa-boxes-stacked text-teal-600"></i> Products</button>
+            </div>
+          </div>
+
+          <!-- JSON Backup & Restore -->
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-3 md:col-span-2">
+            <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+              <span class="h-8 w-8 rounded-xl bg-gradient-to-br from-rose-500 to-red-700 text-white flex items-center justify-center shadow-sm"><i class="fa-solid fa-database"></i></span>
+              Full JSON Backup &amp; Restore
+            </h3>
+            <p class="text-xs text-slate-500">All records are saved in this browser's <code>localStorage</code>. Export a JSON backup regularly to move or safeguard your data.</p>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="exportJSONBackup()" class="px-3.5 py-2 rounded-xl brand-bg-green text-white text-xs font-semibold hover:bg-[#083513] flex items-center gap-1.5">
+                <i class="fa-solid fa-download"></i> Export JSON Backup
+              </button>
+              <label class="cursor-pointer px-3.5 py-2 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 text-xs font-semibold flex items-center gap-1.5">
+                <i class="fa-solid fa-upload"></i> Import JSON Backup
+                <input type="file" accept="application/json" class="hidden" onchange="importJSONBackup(event)" />
+              </label>
+              <button type="button" onclick="clearAllBusinessData()" class="px-3.5 py-2 rounded-xl border border-red-300 bg-red-600 text-white hover:bg-red-700 text-xs font-semibold flex items-center gap-1.5 ml-auto">
+                <i class="fa-solid fa-trash-can"></i> Clear All Data (Empty)
+              </button>
+              <button type="button" onclick="resetDemoData()" class="px-3.5 py-2 rounded-xl border border-slate-300 bg-slate-50 text-slate-700 hover:bg-slate-100 text-xs font-semibold flex items-center gap-1.5">
+                <i class="fa-solid fa-rotate-left"></i> Restore Demo Data
+              </button>
+            </div>
+          </div>
+
+          <!-- Company Profile & GSTIN -->
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-3 md:col-span-2">
+            <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+              <span class="h-8 w-8 rounded-xl bg-gradient-to-br from-emerald-600 to-green-800 text-white flex items-center justify-center shadow-sm"><i class="fa-solid fa-building"></i></span>
+              Company Profile &amp; GSTIN
+            </h3>
+            <p class="text-xs text-slate-500">Printed automatically on Quotations, Service Reports, and Tax Invoices.</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">Company GSTIN</label>
+                <input id="settingCompanyGstin" type="text" placeholder="27AJHPB3740L1Z8" class="w-full rounded-xl border border-slate-300 px-3 py-2 uppercase font-mono focus:outline-none focus:ring-2 focus:ring-[#0b4619]" />
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">Phone / WhatsApp</label>
+                <input id="settingCompanyPhone" type="text" readonly class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-slate-600" />
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">Email</label>
+                <input id="settingCompanyEmail" type="text" readonly class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-slate-600" />
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
+              <p class="text-[11px] text-slate-500">116, Bhoomi Square, Sector 19D, behind Palm Beach Galleria Mall, Vashi, Navi Mumbai &bull; www.shaktiinfotech.co.in</p>
+              <button type="button" onclick="saveCompanyGstin()" class="px-4 py-2 rounded-xl brand-bg-green text-white text-xs font-semibold hover:bg-[#083513]">
+                <i class="fa-solid fa-floppy-disk mr-1"></i> Save Company GSTIN
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Fixed Mobile Bottom Navigation Bar -->
+    <nav id="mobileBottomNav" class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur border-t border-slate-200 shadow-[0_-4px_16px_rgba(15,23,42,0.08)] flex items-center justify-around px-1 pt-1.5">
+    </nav>
+  </div>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- Lead Modal -->
+  <div id="leadModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-start justify-center p-3 overflow-y-auto">
+    <div class="bg-white w-full max-w-lg rounded-2xl shadow-2xl border border-slate-200 overflow-hidden my-6">
+      <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between bg-slate-50">
+        <h3 id="leadModalTitle" class="text-sm font-bold text-slate-900">Add Lead</h3>
+        <button type="button" onclick="closeModal('leadModal')" class="text-slate-400 hover:text-slate-700 text-lg font-bold">&times;</button>
+      </div>
+      <form id="leadForm" class="p-5 space-y-3 text-xs">
+        <input type="hidden" id="leadId" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Lead Name *</label>
+            <input id="leadName" type="text" required class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Phone / WhatsApp *</label>
+            <input id="leadPhone" type="tel" required class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+          </div>
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Address / Area</label>
+          <input id="leadAddress" type="text" class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Interest / Requirement *</label>
+            <input id="leadInterest" type="text" required placeholder="e.g. 4 Camera CCTV Kit" class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Estimated Value (₹)</label>
+            <input id="leadValue" type="number" min="0" value="0" class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Pipeline Stage</label>
+            <select id="leadStage" class="w-full rounded-xl border border-slate-300 px-3 py-2 bg-white">
+              <option value="New Lead">New Lead</option>
+              <option value="Site Survey">Site Survey</option>
+              <option value="Quotation Sent">Quotation Sent</option>
+              <option value="Won (Installed)">Won (Installed)</option>
+              <option value="Lost">Lost</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Follow-up Date</label>
+            <input id="leadFollowup" type="date" class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+          </div>
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Notes</label>
+          <textarea id="leadNotes" rows="2" class="w-full rounded-xl border border-slate-300 px-3 py-2"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+          <button type="button" onclick="closeModal('leadModal')" class="px-4 py-2 rounded-xl border border-slate-300 font-semibold text-slate-700">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-xl brand-bg-green text-white font-semibold hover:bg-[#083513]">Save Lead</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Quotation Modal -->
+  <div id="quoteModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-start justify-center p-2 sm:p-4 overflow-y-auto">
+    <div class="bg-white w-full max-w-2xl rounded-2xl shadow-2xl border border-slate-200 overflow-hidden my-4">
+      <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between bg-slate-50 sticky top-0 z-10">
+        <h3 id="quoteModalTitle" class="text-sm font-bold text-slate-900">Create Quotation</h3>
+        <button type="button" onclick="closeModal('quoteModal')" class="text-slate-400 hover:text-slate-700 text-lg font-bold">&times;</button>
+      </div>
+      <form id="quoteForm" class="p-4 sm:p-5 space-y-3 text-xs">
+        <input type="hidden" id="quoteId" />
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Quote #</label>
+            <input id="quoteNumber" type="text" readonly class="w-full rounded-xl border border-slate-300 bg-slate-100 px-3 py-2 font-bold text-slate-700" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Date *</label>
+            <input id="quoteDate" type="date" required class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Valid Until *</label>
+            <input id="quoteValidUntil" type="date" required class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="block font-semibold text-slate-700">Customer Name *</label>
+              <button type="button" onclick="openCustomerModal()" class="text-[11px] font-bold brand-text-green hover:underline">+ Add Customer</button>
+            </div>
+            <input id="quoteCustomer" list="customerNamesDatalist" oninput="autofillFromCustomer('quoteCustomer','quotePhone','quoteAddress','quoteGstin')" type="text" required class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Phone / WhatsApp *</label>
+            <input id="quotePhone" type="tel" required class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="sm:col-span-2">
+            <label class="block font-semibold text-slate-700 mb-1">Address / Site</label>
+            <input id="quoteAddress" type="text" class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Customer GSTIN</label>
+            <input id="quoteGstin" type="text" placeholder="Optional" class="w-full rounded-xl border border-slate-300 px-3 py-2 uppercase" />
+          </div>
+        </div>
+
+        <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 space-y-2.5">
+          <div class="flex flex-wrap gap-2 items-end">
+            <div class="flex-1 min-w-[180px]">
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Quick Add from Catalog</label>
+              <select id="quoteCatalogSelect" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 bg-white text-xs"></select>
+            </div>
+            <button type="button" onclick="quickAddQuoteItem()" class="px-3 py-2 rounded-xl bg-slate-800 text-white text-xs font-semibold hover:bg-slate-900">+ Add</button>
+          </div>
+          <div id="quoteItemsContainer" class="space-y-2"></div>
+          <button type="button" onclick="addQuoteRow('', 1, 0, '')" class="text-xs font-semibold brand-text-green hover:underline flex items-center gap-1">
+            <i class="fa-solid fa-circle-plus"></i> Add Blank Line Item
+          </button>
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200">
+            <label class="inline-flex items-center gap-2 font-bold text-slate-800 cursor-pointer">
+              <input id="quoteGstToggle" type="checkbox" onchange="recalcQuoteTotals()" class="w-4 h-4 accent-[#0b4619]" />
+              Apply GST (CGST 9% + SGST 9%)
+            </label>
+            <div class="text-right space-y-0.5 text-[11px]">
+              <div>Subtotal: <strong id="quoteSubtotalDisplay">₹0</strong></div>
+              <div id="quoteTaxRow" class="hidden">CGST (9%): <strong id="quoteCgstDisplay">₹0</strong> &bull; SGST (9%): <strong id="quoteSgstDisplay">₹0</strong></div>
+              <div class="text-sm font-extrabold text-[#C8102E]">Total: <span id="quoteTotalDisplay">₹0</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Status</label>
+            <select id="quoteStatus" class="w-full rounded-xl border border-slate-300 px-3 py-2 bg-white">
+              <option value="Draft">Draft</option>
+              <option value="Sent">Sent</option>
+              <option value="Approved">Approved</option>
+              <option value="Rejected">Rejected</option>
+              <option value="Converted">Converted</option>
+            </select>
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block font-semibold text-slate-700 mb-1">Terms &amp; Warranty Notes</label>
+            <input id="quoteNotes" type="text" placeholder="e.g. 1 Year Brand Warranty. 50% advance." class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+          <button type="button" onclick="closeModal('quoteModal')" class="px-4 py-2 rounded-xl border border-slate-300 font-semibold text-slate-700">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-xl brand-bg-green text-white font-semibold hover:bg-[#083513]">Save Quotation</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Customer Modal -->
+  <div id="customerModal" class="hidden fixed inset-0 z-[60] bg-slate-900/60 backdrop-blur-xs flex items-start justify-center p-2 sm:p-4 overflow-y-auto">
+    <div class="bg-white w-full max-w-xl rounded-2xl shadow-2xl border border-slate-200 overflow-hidden my-4">
+      <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between bg-slate-50 sticky top-0 z-10">
+        <h3 id="customerModalTitle" class="text-sm font-bold text-slate-900">Add Customer</h3>
+        <button type="button" onclick="closeModal('customerModal')" class="text-slate-400 hover:text-slate-700 text-lg font-bold">&times;</button>
+      </div>
+      <form id="customerForm" class="p-4 sm:p-5 space-y-3 text-xs">
+        <input type="hidden" id="customerId" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Customer / Business Name *</label>
+            <input id="custName" type="text" required class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Phone / WhatsApp *</label>
+            <input id="custPhone" type="tel" required class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+          </div>
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Address / Site Location</label>
+          <input id="custAddress" type="text" class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">GSTIN</label>
+            <input id="custGstin" type="text" placeholder="Optional" class="w-full rounded-xl border border-slate-300 px-3 py-2 uppercase" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Site Type</label>
+            <select id="custSiteType" class="w-full rounded-xl border border-slate-300 px-3 py-2 bg-white">
+              <option value="Shop">Shop</option>
+              <option value="Office">Office</option>
+              <option value="Society">Society</option>
+              <option value="Residential">Residential</option>
+              <option value="Factory / Warehouse">Factory / Warehouse</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Primary Brand</label>
+            <select id="custBrand" class="w-full rounded-xl border border-slate-300 px-3 py-2 bg-white">
+              <option value="CP Plus">CP Plus</option>
+              <option value="Hikvision">Hikvision</option>
+              <option value="Hi Focus">Hi Focus</option>
+              <option value="Dahua">Dahua</option>
+              <option value="HP / Dell / Lenovo">HP / Dell / Lenovo</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Installed System Details</label>
+          <input id="custSystemDetails" type="text" placeholder="e.g. 4x 2MP Dome, 1TB DVR, SMPS" class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">AMC Start</label>
+            <input id="custAmcStart" type="date" class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">AMC Expiry</label>
+            <input id="custAmcExpiry" type="date" class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">AMC Value (₹)</label>
+            <input id="custAmcValue" type="number" min="0" placeholder="0" class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+          </div>
+        </div>
+        <div class="p-3 rounded-xl border border-slate-200 bg-slate-50/70 space-y-2">
+          <div class="flex items-center justify-between">
+            <label class="font-bold text-slate-800">Assets &amp; Warranty Serial Numbers</label>
+            <button type="button" onclick="addAssetRow('DVR/NVR', '', '', '')" class="text-[11px] font-bold brand-text-green hover:underline">+ Add Serial</button>
+          </div>
+          <div id="custAssetsContainer" class="space-y-2"></div>
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Notes</label>
+          <textarea id="custNotes" rows="2" class="w-full rounded-xl border border-slate-300 px-3 py-2"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+          <button type="button" onclick="closeModal('customerModal')" class="px-4 py-2 rounded-xl border border-slate-300 font-semibold text-slate-700">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-xl brand-bg-green text-white font-semibold hover:bg-[#083513]">Save Customer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Product / Service Modal -->
+  <div id="productModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-start justify-center p-3 overflow-y-auto">
+    <div class="bg-white w-full max-w-lg rounded-2xl shadow-2xl border border-slate-200 overflow-hidden my-6">
+      <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between bg-slate-50">
+        <h3 id="productModalTitle" class="text-sm font-bold text-slate-900">Add Product / Service</h3>
+        <button type="button" onclick="closeModal('productModal')" class="text-slate-400 hover:text-slate-700 text-lg font-bold">&times;</button>
+      </div>
+      <form id="productForm" class="p-5 space-y-3 text-xs">
+        <input type="hidden" id="productId" />
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Item / Service Name *</label>
+          <input id="prodName" type="text" required class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Category</label>
+            <select id="prodCategory" class="w-full rounded-xl border border-slate-300 px-3 py-2 bg-white">
+              <option value="CCTV Camera System">CCTV Camera System</option>
+              <option value="Computer Parts">Computer Parts</option>
+              <option value="Laptops">Laptops</option>
+              <option value="Laptop Parts">Laptop Parts</option>
+              <option value="Repair & Services">Repair &amp; Services</option>
+              <option value="Software & Hardware Installation">Software &amp; Hardware Installation</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Type</label>
+            <select id="prodType" class="w-full rounded-xl border border-slate-300 px-3 py-2 bg-white">
+              <option value="Product">Product</option>
+              <option value="Service">Service</option>
+              <option value="Repair">Repair</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Rate (₹) *</label>
+            <input id="prodRate" type="number" min="0" required class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">HSN / SAC Code</label>
+            <input id="prodHsn" type="text" placeholder="e.g. 8525" class="w-full rounded-xl border border-slate-300 px-3 py-2 uppercase font-mono" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">GST Rate (%)</label>
+            <select id="prodGstRate" class="w-full rounded-xl border border-slate-300 px-3 py-2 bg-white">
+              <option value="0">0%</option>
+              <option value="5">5%</option>
+              <option value="12">12%</option>
+              <option value="18" selected>18%</option>
+              <option value="28">28%</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">SKU / Code (Optional)</label>
+          <input id="prodSku" type="text" class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+          <button type="button" onclick="closeModal('productModal')" class="px-4 py-2 rounded-xl border border-slate-300 font-semibold text-slate-700">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-xl brand-bg-green text-white font-semibold hover:bg-[#083513]">Save Item</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Ticket Modal -->
+  <div id="ticketModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-start justify-center p-3 overflow-y-auto">
+    <div class="bg-white w-full max-w-lg rounded-2xl shadow-2xl border border-slate-200 overflow-hidden my-6">
+      <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between bg-slate-50">
+        <h3 id="ticketModalTitle" class="text-sm font-bold text-slate-900">New Service Ticket</h3>
+        <button type="button" onclick="closeModal('ticketModal')" class="text-slate-400 hover:text-slate-700 text-lg font-bold">&times;</button>
+      </div>
+      <form id="ticketForm" class="p-5 space-y-3 text-xs">
+        <input type="hidden" id="ticketId" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="block font-semibold text-slate-700">Customer Name *</label>
+              <button type="button" onclick="openCustomerModal()" class="text-[11px] font-bold brand-text-green hover:underline">+ Add Customer</button>
+            </div>
+            <input id="ticketCustomer" list="customerNamesDatalist" oninput="autofillFromCustomer('ticketCustomer','ticketPhone','ticketAddress')" type="text" required class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Phone / WhatsApp *</label>
+            <input id="ticketPhone" type="tel" required class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+          </div>
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Site Address</label>
+          <input id="ticketAddress" type="text" class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Service Category</label>
+            <select id="ticketCategory" class="w-full rounded-xl border border-slate-300 px-3 py-2 bg-white">
+              <option value="CCTV Installation">CCTV Installation</option>
+              <option value="CCTV Repair">CCTV Repair</option>
+              <option value="AMC Service">AMC Service</option>
+              <option value="Computer / Laptop Repair">Computer / Laptop Repair</option>
+              <option value="Software & Hardware Installation">Software &amp; Hardware Installation</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Assigned Technician</label>
+            <select id="ticketTech" class="w-full rounded-xl border border-slate-300 px-3 py-2 bg-white"></select>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Priority</label>
+            <select id="ticketPriority" class="w-full rounded-xl border border-slate-300 px-3 py-2 bg-white">
+              <option value="Normal">Normal</option>
+              <option value="High">High</option>
+              <option value="Urgent">Urgent</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Status</label>
+            <select id="ticketStatus" class="w-full rounded-xl border border-slate-300 px-3 py-2 bg-white">
+              <option value="Open">Open</option>
+              <option value="Assigned" selected>Assigned</option>
+              <option value="In Progress">In Progress</option>
+              <option value="Completed">Completed</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Scheduled Date</label>
+            <input id="ticketDate" type="date" class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+          </div>
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Issue / Work Description *</label>
+          <textarea id="ticketIssue" rows="2" required class="w-full rounded-xl border border-slate-300 px-3 py-2"></textarea>
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Product / Equipment (Optional)</label>
+          <select id="ticketProduct" class="w-full rounded-xl border border-slate-300 px-3 py-2 bg-white"></select>
+        </div>
+        <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+          <button type="button" onclick="closeModal('ticketModal')" class="px-4 py-2 rounded-xl border border-slate-300 font-semibold text-slate-700">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-xl brand-bg-green text-white font-semibold hover:bg-[#083513]">Save Ticket</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Visit & Billing Modal -->
+  <div id="visitModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-start justify-center p-2 sm:p-4 overflow-y-auto">
+    <div class="bg-white w-full max-w-2xl rounded-2xl shadow-2xl border border-slate-200 overflow-hidden my-4">
+      <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between bg-slate-50 sticky top-0 z-10">
+        <h3 id="visitModalTitle" class="text-sm font-bold text-slate-900">Log Field Visit &amp; Billing</h3>
+        <button type="button" onclick="closeModal('visitModal')" class="text-slate-400 hover:text-slate-700 text-lg font-bold">&times;</button>
+      </div>
+      <form id="visitForm" class="p-4 sm:p-5 space-y-3.5 text-xs">
+        <input type="hidden" id="visitId" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Linked Ticket (Optional)</label>
+            <select id="visitTicketSelect" onchange="onVisitTicketSelect()" class="w-full rounded-xl border border-slate-300 px-3 py-2 bg-white"></select>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Report #</label>
+              <input id="visitReportNumber" type="text" readonly class="w-full rounded-xl border border-slate-300 bg-slate-100 px-2.5 py-2 font-bold text-slate-700" />
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Invoice #</label>
+              <input id="visitInvoiceNumber" type="text" readonly class="w-full rounded-xl border border-slate-300 bg-slate-100 px-2.5 py-2 font-bold text-slate-700" />
+            </div>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Visit Date *</label>
+            <input id="visitDate" type="date" required class="w-full rounded-xl border border-slate-300 px-2.5 py-2" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Start Time</label>
+            <input id="visitStartTime" type="time" class="w-full rounded-xl border border-slate-300 px-2.5 py-2" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">End Time</label>
+            <input id="visitEndTime" type="time" class="w-full rounded-xl border border-slate-300 px-2.5 py-2" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Work Status</label>
+            <select id="visitWorkStatus" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 bg-white font-semibold">
+              <option value="Work Done">Work Done</option>
+              <option value="Parts Needed">Parts Needed</option>
+              <option value="Follow-up Required">Follow-up Required</option>
+              <option value="Under Observation">Under Observation</option>
+              <option value="Pending Approval">Pending Approval</option>
+              <option value="Replaced / Installed">Replaced / Installed</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="block font-semibold text-slate-700">Customer Name *</label>
+              <button type="button" onclick="openCustomerModal()" class="text-[11px] font-bold brand-text-green hover:underline">+ Add Customer</button>
+            </div>
+            <input id="visitCustomer" list="customerNamesDatalist" oninput="autofillFromCustomer('visitCustomer','visitPhone','visitAddress','visitGstin')" type="text" required class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Phone *</label>
+            <input id="visitPhone" type="tel" required class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Technician</label>
+            <select id="visitTech" class="w-full rounded-xl border border-slate-300 px-3 py-2 bg-white"></select>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="sm:col-span-2">
+            <label class="block font-semibold text-slate-700 mb-1">Site Address</label>
+            <input id="visitAddress" type="text" class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Customer GSTIN</label>
+            <input id="visitGstin" type="text" placeholder="Optional" class="w-full rounded-xl border border-slate-300 px-3 py-2 uppercase" />
+          </div>
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Work Done / Service Notes *</label>
+          <textarea id="visitWorkDone" rows="2" required class="w-full rounded-xl border border-slate-300 px-3 py-2"></textarea>
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Parts Needed / Recommendations (Optional)</label>
+          <input id="visitPartsNeeded" type="text" placeholder="e.g. 2MP Dome Camera, 12V 2A Adapter..." class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+        </div>
+
+        <!-- GPS & Photo -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="flex gap-2 items-end">
+            <div class="flex-1">
+              <label class="block font-semibold text-slate-700 mb-1">GPS Location</label>
+              <input id="visitGps" type="text" placeholder="Lat, Lng" class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+            </div>
+            <button type="button" onclick="captureGPS()" class="px-3 py-2 rounded-xl bg-slate-800 text-white font-semibold hover:bg-slate-900">
+              <i class="fa-solid fa-location-crosshairs"></i>
+            </button>
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Site Photo (Optional)</label>
+            <input type="file" accept="image/*" capture="environment" onchange="handleVisitPhoto(event)" class="w-full text-[11px] file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-emerald-50 file:text-emerald-800 file:font-semibold" />
+            <div id="visitPhotoPreview" class="hidden mt-2"><img id="visitPhotoImg" class="h-20 rounded-lg border border-slate-200" alt="Preview" /></div>
+          </div>
+        </div>
+
+        <!-- Chargeable & Billing -->
+        <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 space-y-2.5">
+          <label class="inline-flex items-center gap-2 font-bold text-slate-800 cursor-pointer">
+            <input id="visitChargeable" type="checkbox" checked onchange="toggleChargeSection()" class="w-4 h-4 accent-[#0b4619]" />
+            Chargeable Visit (Generate Bill / Invoice)
+          </label>
+          <div id="chargeSection" class="space-y-2.5">
+            <div class="flex flex-wrap gap-2 items-end">
+              <div class="flex-1 min-w-[180px]">
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Quick Add from Catalog</label>
+                <select id="catalogQuickSelect" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 bg-white text-xs"></select>
+              </div>
+              <button type="button" onclick="quickAddCatalogCharge()" class="px-3 py-2 rounded-xl bg-slate-800 text-white text-xs font-semibold hover:bg-slate-900">+ Add</button>
+            </div>
+            <div id="chargeItemsContainer" class="space-y-2"></div>
+            <button type="button" onclick="addChargeRow('', 0, 'Other', '')" class="text-xs font-semibold brand-text-green hover:underline flex items-center gap-1">
+              <i class="fa-solid fa-circle-plus"></i> Add More Charge
+            </button>
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200">
+              <label class="inline-flex items-center gap-2 font-bold text-slate-800 cursor-pointer">
+                <input id="visitGstToggle" type="checkbox" onchange="recalcVisitTotals()" class="w-4 h-4 accent-[#0b4619]" />
+                Apply GST (CGST 9% + SGST 9%)
+              </label>
+              <div class="text-[11px] text-slate-600">
+                Subtotal: <strong id="visitSubtotalDisplay">₹0</strong>
+                <span id="visitTaxSummary" class="hidden ml-2">| CGST: <strong id="visitCgstDisplay">₹0</strong> | SGST: <strong id="visitSgstDisplay">₹0</strong></span>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 border-t border-slate-200">
+              <div>
+                <label class="block text-[10px] font-bold text-slate-500">Grand Total</label>
+                <div id="visitTotalDisplay" class="text-sm font-extrabold text-slate-900 mt-1">₹0</div>
+              </div>
+              <div>
+                <label class="block text-[10px] font-bold text-slate-500">Paid (₹)</label>
+                <input id="visitPaidAmount" type="number" min="0" value="0" oninput="recalcVisitTotals()" class="w-full rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs font-bold" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-bold text-slate-500">Mode</label>
+                <select id="visitPaymentMode" class="w-full rounded-lg border border-slate-300 bg-white px-1.5 py-1 text-xs">
+                  <option value="UPI">UPI</option>
+                  <option value="Cash">Cash</option>
+                  <option value="Bank Transfer">Bank Transfer</option>
+                  <option value="Card">Card</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[10px] font-bold text-slate-500">Status</label>
+                <select id="visitPaymentStatus" onchange="onPaymentStatusChange()" class="w-full rounded-lg border border-slate-300 bg-white px-1.5 py-1 text-xs">
+                  <option value="Paid">Paid</option>
+                  <option value="Partial">Partial</option>
+                  <option value="Pending">Pending</option>
+                </select>
+              </div>
+            </div>
+            <div id="visitBalanceDisplay" class="text-right text-xs font-extrabold text-red-700">Due: ₹0</div>
+          </div>
+        </div>
+
+        <!-- Digital Signature Pad -->
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label class="font-semibold text-slate-700">Customer Signature</label>
+            <button type="button" onclick="clearSignature()" class="text-[11px] font-semibold text-red-600 hover:underline">Clear</button>
+          </div>
+          <canvas id="signatureCanvas" width="520" height="120" class="w-full h-28 bg-white border border-slate-300 rounded-xl touch-none cursor-crosshair"></canvas>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+          <button type="button" onclick="closeModal('visitModal')" class="px-4 py-2 rounded-xl border border-slate-300 font-semibold text-slate-700">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-xl brand-bg-green text-white font-semibold hover:bg-[#083513]">Save Visit Log</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Printable PDF Report Modal -->
+  <div id="reportModal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-xs flex items-start justify-center p-3 overflow-y-auto">
+    <div class="bg-white w-full max-w-2xl rounded-2xl shadow-2xl border border-slate-200 overflow-hidden my-4">
+      <div class="px-5 py-3 border-b border-slate-100 flex items-center justify-between bg-slate-50">
+        <h3 class="text-sm font-bold text-slate-900">Document Preview</h3>
+        <button type="button" onclick="closeModal('reportModal')" class="text-slate-400 hover:text-slate-700 text-lg font-bold">&times;</button>
+      </div>
+      <div id="printArea" class="p-5 sm:p-6 space-y-4 text-xs bg-white"></div>
+      <div class="px-5 py-3 border-t border-slate-100 bg-slate-50 flex flex-wrap justify-end gap-2">
+        <button id="reportWhatsAppBtn" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 flex items-center gap-1.5">
+          <i class="fa-brands fa-whatsapp"></i> Share WhatsApp
+        </button>
+        <button type="button" onclick="window.print()" class="px-3.5 py-2 rounded-xl brand-bg-green text-white text-xs font-bold hover:bg-[#083513] flex items-center gap-1.5">
+          <i class="fa-solid fa-print"></i> Print / Save PDF
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Barcode / QR Scanner Modal -->
+  <div id="scannerModal" class="hidden fixed inset-0 z-[80] bg-slate-900/80 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between bg-slate-50">
+        <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+          <i class="fa-solid fa-barcode text-[#0b4619]"></i> Scan Serial / Barcode
+        </h3>
+        <button type="button" onclick="closeBarcodeScanner()" class="text-slate-400 hover:text-slate-700 text-lg font-bold">&times;</button>
+      </div>
+      <div class="p-4 space-y-3">
+        <div id="qrReader" class="w-full rounded-xl overflow-hidden bg-slate-900 min-h-[220px]"></div>
+        <p id="scannerStatus" class="text-[11px] text-slate-500 text-center">Point your camera at the product barcode or QR code.</p>
+        <button type="button" onclick="closeBarcodeScanner()" class="w-full py-2.5 rounded-xl border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-50">
+          Cancel
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== APPLICATION SCRIPT ==================== -->
+  <script>
+    'use strict';
+
+    const STORAGE_KEY = 'shakti_infotech_crm_fsm_v5';
+
+    const COMPANY_INFO = {
+      name: 'Shakti Infotech',
+      address: '116, Bhoomi Square, Sector 19D, behind Palm Beach Galleria Mall, Vashi, Navi Mumbai',
+      phone: '9702241234',
+      email: 'info@shaktiinfotech.co.in',
+      website: 'www.shaktiinfotech.co.in',
+      gstin: '27AJHPB3740L1Z8'
+    };
+
+    const USERS = {
+      dharmesh: { pass: 'shakti123', role: 'Owner',      name: 'Dharmesh' },
+      admin:    { pass: 'mgr123',    role: 'Manager',    name: 'Admin' },
+      parth:    { pass: 'parth123',  role: 'Technician', name: 'Parth' },
+      shakti:   { pass: 'shakti123', role: 'Technician', name: 'Shakti' }
+    };
+
+    let currentUser = null;
+    let activeTab = 'dashboard';
+    let selectedCustomerId = null;
+    let currentVisitPhotoData = '';
+    let sigHasInk = false;
+    let sigDrawing = false;
+    let sigCanvas = null;
+    let sigCtx = null;
+    let html5QrScanner = null;
+    let scannerTargetInput = null;
+
+    function openBarcodeScanner(btnEl, inputSelector) {
+      const row = btnEl && btnEl.closest ? btnEl.closest('div.grid, div.asset-row, div.charge-row') : null;
+      scannerTargetInput = row ? row.querySelector(inputSelector) : document.querySelector(inputSelector);
+      if (!scannerTargetInput) {
+        showToast('Could not find target serial field.', 'error');
+        return;
+      }
+      if (typeof Html5Qrcode === 'undefined') {
+        showToast('Scanner library not loaded. Check internet connection.', 'error');
+        return;
+      }
+      document.getElementById('scannerModal').classList.remove('hidden');
+      document.getElementById('scannerStatus').textContent = 'Starting camera...';
+      try {
+        html5QrScanner = new Html5Qrcode('qrReader');
+        html5QrScanner.start(
+          { facingMode: 'environment' },
+          { fps: 10, qrbox: { width: 220, height: 140 } },
+          function (decodedText) {
+            if (scannerTargetInput) {
+              scannerTargetInput.value = decodedText.trim();
+              scannerTargetInput.dispatchEvent(new Event('input', { bubbles: true }));
+            }
+            showToast('Scanned: ' + decodedText.trim());
+            closeBarcodeScanner();
+          },
+          function () { /* ignore frame scan misses */ }
+        ).then(function () {
+          document.getElementById('scannerStatus').textContent = 'Point camera at barcode / QR code.';
+        }).catch(function () {
+          document.getElementById('scannerStatus').textContent = 'Camera access denied or unavailable.';
+        });
+      } catch (err) {
+        document.getElementById('scannerStatus').textContent = 'Unable to open camera scanner.';
+      }
+    }
+
+    function closeBarcodeScanner() {
+      const modal = document.getElementById('scannerModal');
+      if (modal) modal.classList.add('hidden');
+      if (html5QrScanner) {
+        try {
+          html5QrScanner.stop().then(function () {
+            html5QrScanner.clear();
+            html5QrScanner = null;
+          }).catch(function () {
+            html5QrScanner = null;
+          });
+        } catch (err) {
+          html5QrScanner = null;
+        }
+      }
+      scannerTargetInput = null;
+    }
+
+    function getDefaultSvgLogo(heightClass) {
+      const cls = heightClass || 'h-10';
+      return '<svg class="' + cls + ' w-auto" viewBox="0 0 260 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Shakti Infotech Logo">' +
+        '<g transform="translate(2, 2)">' +
+        '<path d="M26 2L48 11V28C48 30 47.6 32 47 34L5 20V11L26 2Z" fill="#C8102E"/>' +
+        '<path d="M4 21L47.5 35.2L46 39.2L4.2 25.5L4 21Z" fill="#FFFFFF"/>' +
+        '<path d="M5 26.5L45.5 39.8C41.8 49 34.4 55.2 26 58C14.5 54.2 6.8 44.5 5 26.5Z" fill="#4A4A4A"/>' +
+        '<path d="M26 2L48 11V28C48 43 38.5 53.5 26 58C13.5 53.5 4 43 4 28V11L26 2Z" stroke="#333333" stroke-width="1.2" fill="none"/>' +
+        '<circle cx="26" cy="30" r="11.5" fill="#FFFFFF" stroke="#222222" stroke-width="1.5"/>' +
+        '<circle cx="26" cy="30" r="7.5" fill="#2B2B2B"/>' +
+        '<circle cx="26" cy="30" r="4.2" fill="#C8102E"/>' +
+        '<circle cx="28" cy="28" r="1.4" fill="#FFFFFF" fill-opacity="0.9"/>' +
+        '</g>' +
+        '<text x="64" y="34" font-family="Inter, Arial, sans-serif" font-weight="900" font-size="30" letter-spacing="1.2" fill="#C8102E">SHAKTI</text>' +
+        '<text x="66" y="54" font-family="Inter, Arial, sans-serif" font-weight="700" font-size="16" letter-spacing="5.5" fill="#4A4A4A">INFOTECH</text>' +
+        '</svg>';
+    }
+
+    function getDefaultState() {
+      return {
+        customLogo: '',
+        companyGstin: '27AJHPB3740L1Z8',
+        quoteSeq: 1,
+        reportSeq: 1,
+        invoiceSeq: 1,
+        technicians: ['Parth', 'Shakti'],
+        products: [
+          { id: 'P-1', name: '4 Camera Complete CCTV Kit (Installed)', category: 'CCTV Camera System', type: 'Product', rate: 14500, sku: 'CP-4CH-KIT', hsn: '8525', gstRate: 18 },
+          { id: 'P-2', name: '2MP Full HD Dome/Bullet Camera', category: 'CCTV Camera System', type: 'Product', rate: 1450, sku: 'HK-2MP', hsn: '8525', gstRate: 18 },
+          { id: 'P-3', name: '8CH DVR / NVR System', category: 'CCTV Camera System', type: 'Product', rate: 4800, sku: 'CP-8CH', hsn: '8521', gstRate: 18 },
+          { id: 'P-4', name: '8GB DDR4 Desktop RAM', category: 'Computer Parts', type: 'Product', rate: 1950, sku: 'RAM-8G-D4', hsn: '8473', gstRate: 18 },
+          { id: 'P-5', name: '512GB NVMe SSD', category: 'Computer Parts', type: 'Product', rate: 3100, sku: 'SSD-512-NV', hsn: '8471', gstRate: 18 },
+          { id: 'P-6', name: 'HP / Dell Business Laptop (i5)', category: 'Laptops', type: 'Product', rate: 42500, sku: 'LAP-I5-BIZ', hsn: '8471', gstRate: 18 },
+          { id: 'P-7', name: 'Laptop Battery / Adapter', category: 'Laptop Parts', type: 'Product', rate: 1850, sku: 'LAP-PWR', hsn: '8507', gstRate: 18 },
+          { id: 'P-8', name: 'CCTV System Repair & Troubleshooting', category: 'Repair & Services', type: 'Repair', rate: 600, sku: 'SRV-CCTV', hsn: '998719', gstRate: 18 },
+          { id: 'P-9', name: 'Laptop / Desktop Repair Service', category: 'Repair & Services', type: 'Repair', rate: 750, sku: 'SRV-IT-REP', hsn: '998719', gstRate: 18 },
+          { id: 'P-10', name: 'Windows OS & Drivers Installation', category: 'Software & Hardware Installation', type: 'Service', rate: 800, sku: 'INS-WIN', hsn: '998314', gstRate: 18 },
+          { id: 'P-11', name: 'Antivirus & MS Office Setup', category: 'Software & Hardware Installation', type: 'Service', rate: 600, sku: 'INS-SW', hsn: '998314', gstRate: 18 },
+          { id: 'P-12', name: 'RAM / SSD / Hardware Upgrade Setup', category: 'Software & Hardware Installation', type: 'Service', rate: 500, sku: 'INS-HW', hsn: '998719', gstRate: 18 },
+          { id: 'P-13', name: 'Network / Wi-Fi / LAN Configuration', category: 'Software & Hardware Installation', type: 'Service', rate: 900, sku: 'INS-NET', hsn: '998316', gstRate: 18 },
+          { id: 'P-14', name: 'Travelling & Site Visit Charge', category: 'Repair & Services', type: 'Service', rate: 300, sku: 'SRV-VISIT', hsn: '998719', gstRate: 18 },
+          { id: 'P-15', name: '1TB Surveillance Hard Disk (HDD)', category: 'CCTV Camera System', type: 'Product', rate: 4200, sku: 'HDD-1TB-SUR', hsn: '8471', gstRate: 18 },
+          { id: 'P-16', name: '2TB Surveillance Hard Disk (HDD)', category: 'CCTV Camera System', type: 'Product', rate: 6100, sku: 'HDD-2TB-SUR', hsn: '8471', gstRate: 18 },
+          { id: 'P-17', name: '4CH / 8CH SMPS Power Supply', category: 'CCTV Camera System', type: 'Product', rate: 750, sku: 'CCTV-SMPS', hsn: '8504', gstRate: 18 },
+          { id: 'P-18', name: 'CAT6 LAN Cable (Per Meter)', category: 'CCTV Camera System', type: 'Product', rate: 28, sku: 'CAB-CAT6', hsn: '8544', gstRate: 18 },
+          { id: 'P-19', name: '3+1 CCTV Cable (Per Meter)', category: 'CCTV Camera System', type: 'Product', rate: 24, sku: 'CAB-3P1', hsn: '8544', gstRate: 18 },
+          { id: 'P-20', name: 'BNC & DC Connector Set', category: 'CCTV Camera System', type: 'Product', rate: 60, sku: 'CON-BNC-DC', hsn: '8536', gstRate: 18 },
+          { id: 'P-21', name: '4U Wall Mount Network Rack', category: 'CCTV Camera System', type: 'Product', rate: 1650, sku: 'RACK-4U', hsn: '8538', gstRate: 18 },
+          { id: 'P-22', name: 'Desktop Motherboard (H310/H410/H510)', category: 'Computer Parts', type: 'Product', rate: 5800, sku: 'MB-DSK', hsn: '8473', gstRate: 18 },
+          { id: 'P-23', name: 'Desktop SMPS Power Supply (450W)', category: 'Computer Parts', type: 'Product', rate: 950, sku: 'PSU-450W', hsn: '8504', gstRate: 18 },
+          { id: 'P-24', name: 'USB Keyboard & Mouse Combo', category: 'Computer Parts', type: 'Product', rate: 650, sku: 'KB-MS-CMB', hsn: '8471', gstRate: 18 },
+          { id: 'P-25', name: '22-Inch Full HD LED Monitor', category: 'Computer Parts', type: 'Product', rate: 6900, sku: 'MON-22-FHD', hsn: '8528', gstRate: 18 },
+          { id: 'P-26', name: 'Laptop Screen / Display Replacement', category: 'Laptop Parts', type: 'Product', rate: 4800, sku: 'LAP-LCD', hsn: '8528', gstRate: 18 },
+          { id: 'P-27', name: 'Laptop Keyboard Replacement', category: 'Laptop Parts', type: 'Product', rate: 1250, sku: 'LAP-KB', hsn: '8471', gstRate: 18 },
+          { id: 'P-28', name: 'Laptop Hinge / Body Fabrication', category: 'Repair & Services', type: 'Repair', rate: 1200, sku: 'SRV-HINGE', hsn: '998719', gstRate: 18 },
+          { id: 'P-29', name: 'Annual Maintenance Contract (AMC - Per Camera)', category: 'Repair & Services', type: 'Service', rate: 600, sku: 'SRV-AMC-CAM', hsn: '998719', gstRate: 18 },
+          { id: 'P-30', name: '2MP ColorVu / Full-Color Night Vision Camera', category: 'CCTV Camera System', type: 'Product', rate: 1850, sku: 'CCTV-2MP-CLR', hsn: '8525', gstRate: 18 },
+          { id: 'P-31', name: '5MP HD Dome/Bullet Camera', category: 'CCTV Camera System', type: 'Product', rate: 2150, sku: 'CCTV-5MP-HD', hsn: '8525', gstRate: 18 },
+          { id: 'P-32', name: '2MP IP Dome/Bullet Camera (PoE)', category: 'CCTV Camera System', type: 'Product', rate: 2450, sku: 'IP-2MP-POE', hsn: '8525', gstRate: 18 },
+          { id: 'P-33', name: '4MP IP Dome/Bullet Camera (PoE)', category: 'CCTV Camera System', type: 'Product', rate: 3250, sku: 'IP-4MP-POE', hsn: '8525', gstRate: 18 },
+          { id: 'P-34', name: '360° Wi-Fi Smart Home Camera', category: 'CCTV Camera System', type: 'Product', rate: 2200, sku: 'WIFI-360', hsn: '8525', gstRate: 18 },
+          { id: 'P-35', name: 'PTZ Dome Camera (4MP 25x Zoom)', category: 'CCTV Camera System', type: 'Product', rate: 14500, sku: 'PTZ-4MP-25X', hsn: '8525', gstRate: 18 },
+          { id: 'P-36', name: '4CH HD DVR System', category: 'CCTV Camera System', type: 'Product', rate: 3400, sku: 'DVR-4CH', hsn: '8521', gstRate: 18 },
+          { id: 'P-37', name: '16CH HD DVR / NVR System', category: 'CCTV Camera System', type: 'Product', rate: 8900, sku: 'DVR-16CH', hsn: '8521', gstRate: 18 },
+          { id: 'P-38', name: '4-Port PoE Switch', category: 'CCTV Camera System', type: 'Product', rate: 1650, sku: 'POE-4P', hsn: '8517', gstRate: 18 },
+          { id: 'P-39', name: '8-Port PoE Switch', category: 'CCTV Camera System', type: 'Product', rate: 2850, sku: 'POE-8P', hsn: '8517', gstRate: 18 },
+          { id: 'P-40', name: '4TB Surveillance Hard Disk (HDD)', category: 'CCTV Camera System', type: 'Product', rate: 8900, sku: 'HDD-4TB-SUR', hsn: '8471', gstRate: 18 },
+          { id: 'P-41', name: '16CH SMPS Power Supply', category: 'CCTV Camera System', type: 'Product', rate: 1350, sku: 'SMPS-16CH', hsn: '8504', gstRate: 18 },
+          { id: 'P-42', name: 'Weatherproof PVC Junction Box', category: 'CCTV Camera System', type: 'Product', rate: 80, sku: 'BOX-PVC', hsn: '3926', gstRate: 18 },
+          { id: 'P-43', name: 'HDMI Cable (1.5M / 3M)', category: 'CCTV Camera System', type: 'Product', rate: 350, sku: 'CAB-HDMI', hsn: '8544', gstRate: 18 },
+          { id: 'P-44', name: 'Camera Installation Charge (Per Camera)', category: 'Repair & Services', type: 'Service', rate: 450, sku: 'SRV-INST-CAM', hsn: '998719', gstRate: 18 }
+        ],
+        customers: [],
+        leads: [],
+        quotations: [],
+        tickets: [],
+        visits: []
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return getDefaultState();
+        const parsed = JSON.parse(raw);
+        const merged = Object.assign(getDefaultState(), parsed);
+        merged.technicians = ['Parth', 'Shakti'];
+        return merged;
+      } catch (e) {
+        return getDefaultState();
+      }
+    }
+
+    let state = loadState();
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        showToast('Storage full! Export a JSON backup.', 'error');
+      }
+    }
+
+    function isAdmin() {
+      return currentUser && (currentUser.role === 'Owner' || currentUser.role === 'Manager');
+    }
+
+    function escapeHtml(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatINR(num) {
+      const n = Math.round(Number(num) || 0);
+      return '₹' + n.toLocaleString('en-IN');
+    }
+
+    function getCompanyGstin() {
+      return (state && state.companyGstin && String(state.companyGstin).trim())
+        ? String(state.companyGstin).trim().toUpperCase()
+        : COMPANY_INFO.gstin;
+    }
+
+    function saveCompanyGstin() {
+      const inp = document.getElementById('settingCompanyGstin');
+      if (!inp) return;
+      state.companyGstin = inp.value.trim().toUpperCase() || COMPANY_INFO.gstin;
+      saveState();
+      inp.value = state.companyGstin;
+      showToast('Company GSTIN saved: ' + state.companyGstin);
+    }
+
+    function nextQuoteNumber() {
+      return 'SI-Q-' + new Date().getFullYear() + '-' + String(state.quoteSeq || 1).padStart(3, '0');
+    }
+
+    function nextReportNumber() {
+      return 'SI-REP-' + new Date().getFullYear() + '-' + String(state.reportSeq || 1).padStart(3, '0');
+    }
+
+    function nextInvoiceNumber() {
+      return 'SI-INV-' + new Date().getFullYear() + '-' + String(state.invoiceSeq || 1).padStart(3, '0');
+    }
+
+    function showToast(msg, type) {
+      const container = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      const color = type === 'error' ? 'bg-red-700' : (type === 'info' ? 'bg-slate-800' : 'bg-[#0b4619]');
+      el.className = color + ' text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-lg pointer-events-auto transition-opacity';
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(function () {
+        el.style.opacity = '0';
+        setTimeout(function () { el.remove(); }, 250);
+      }, 2800);
+    }
+
+    function openWhatsApp(phone, message) {
+      const clean = String(phone || '').replace(/\D/g, '');
+      const num = clean.length === 10 ? '91' + clean : clean;
+      window.open('https://wa.me/' + num + '?text=' + encodeURIComponent(message || ''), '_blank');
+    }
+
+    function openModal(id) {
+      document.getElementById(id).classList.remove('hidden');
+      if (id === 'visitModal') setTimeout(initSignaturePad, 50);
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    function renderLogos() {
+      const htmlSm = state.customLogo
+        ? '<img src="' + state.customLogo + '" alt="Shakti Infotech" class="h-9 sm:h-10 w-auto max-w-[180px] object-contain" />'
+        : getDefaultSvgLogo('h-9 sm:h-10');
+      const htmlLg = state.customLogo
+        ? '<img src="' + state.customLogo + '" alt="Shakti Infotech" class="h-14 w-auto max-w-[240px] object-contain" />'
+        : getDefaultSvgLogo('h-14');
+      const loginEl = document.getElementById('loginLogoContainer');
+      const headerEl = document.getElementById('headerLogoContainer');
+      const settingsEl = document.getElementById('settingsLogoPreview');
+      if (loginEl) loginEl.innerHTML = htmlLg;
+      if (headerEl) headerEl.innerHTML = htmlSm;
+      if (settingsEl) settingsEl.innerHTML = htmlLg;
+    }
+
+    function handleLogoUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        state.customLogo = e.target.result;
+        saveState();
+        renderLogos();
+        showToast('Custom logo updated!');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function resetLogo() {
+      state.customLogo = '';
+      saveState();
+      renderLogos();
+      showToast('Reverted to default Shakti Infotech logo.');
+    }
+
+    function refreshAllDatalists() {
+      const dl = document.getElementById('customerNamesDatalist');
+      if (dl) {
+        dl.innerHTML = state.customers.map(function (c) {
+          return '<option value="' + escapeHtml(c.name) + '"></option>';
+        }).join('');
+      }
+      const techOpts = state.technicians.map(function (t) {
+        return '<option value="' + escapeHtml(t) + '">' + escapeHtml(t) + '</option>';
+      }).join('');
+      ['ticketTech', 'visitTech'].forEach(function (id) {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = techOpts;
+      });
+      const tp = document.getElementById('ticketProduct');
+      if (tp) {
+        tp.innerHTML = '<option value="">— Select Product / Equipment (Optional) —</option>' + state.products.map(function (p) {
+          return '<option value="' + escapeHtml(p.name) + '">' + escapeHtml(p.name) + (p.hsn ? ' [HSN: ' + escapeHtml(p.hsn) + ']' : '') + '</option>';
+        }).join('');
+      }
+    }
+
+    function switchTab(tabId) {
+      activeTab = tabId;
+      ['dashboard', 'leads', 'quotations', 'customers', 'customer-detail', 'products', 'tickets', 'visits', 'settings'].forEach(function (id) {
+        const el = document.getElementById('view-' + id);
+        if (el) el.classList.toggle('hidden', id !== tabId);
+      });
+      renderNav();
+      refreshAllDatalists();
+      if (tabId === 'dashboard') renderDashboard();
+      if (tabId === 'leads') renderLeads();
+      if (tabId === 'quotations') renderQuotations();
+      if (tabId === 'customers') renderCustomers();
+      if (tabId === 'customer-detail') {
+        const cid = selectedCustomerId || (state.customers[0] && state.customers[0].id);
+        renderCustomerDetailTab(cid);
+      }
+      if (tabId === 'products') renderProducts();
+      if (tabId === 'tickets') renderTickets();
+      if (tabId === 'visits') renderVisits();
+      if (tabId === 'settings') renderSettings();
+    }
+
+    // ==================== DASHBOARD ====================
+    function renderDashboard() {
+      const totalRevenue = state.visits.reduce(function (s, v) { return s + (Number(v.paid) || 0); }, 0);
+      const pendingDues = state.visits.reduce(function (s, v) { return s + (Number(v.balance) || 0); }, 0);
+      const openTickets = state.tickets.filter(function (t) { return t.status !== 'Completed'; }).length;
+      const activeLeads = state.leads.filter(function (l) { return !['Won (Installed)', 'Lost'].includes(l.stage); }).length;
+      const today = new Date().toISOString().split('T')[0];
+      const todayFollowups = state.leads.filter(function (l) { return !['Won (Installed)', 'Lost'].includes(l.stage) && l.followup === today; });
+      const amcAlerts = state.customers.filter(function (c) {
+        if (!c.amcExpiry) return false;
+        const diff = Math.ceil((new Date(c.amcExpiry).getTime() - Date.now()) / 86400000);
+        return diff <= 30;
+      });
+      const pendingFollowups = state.visits.filter(function (v) { return v.chargeable && Number(v.balance || 0) > 0; });
+
+      const kpis = [
+        { label: 'Total Revenue', val: formatINR(totalRevenue), icon: 'fa-indian-rupee-sign', color: 'bg-gradient-to-br from-emerald-500 to-green-700 text-white' },
+        { label: 'Pending Dues', val: formatINR(pendingDues), icon: 'fa-clock', color: 'bg-gradient-to-br from-red-500 to-rose-700 text-white' },
+        { label: 'Open Tickets', val: openTickets, icon: 'fa-ticket', color: 'bg-gradient-to-br from-amber-400 to-orange-600 text-white' },
+        { label: 'Active Leads', val: activeLeads, icon: 'fa-filter', color: 'bg-gradient-to-br from-blue-500 to-indigo-600 text-white' },
+        { label: 'Quotations', val: state.quotations.length, icon: 'fa-file-invoice', color: 'bg-gradient-to-br from-purple-500 to-fuchsia-600 text-white' },
+        { label: 'AMC Renewals', val: amcAlerts.length, icon: 'fa-shield-halved', color: 'bg-gradient-to-br from-teal-500 to-cyan-700 text-white' }
+      ];
+
+      document.getElementById('kpiGrid').innerHTML = kpis.map(function (k) {
+        return '<div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm hover:shadow-md transition p-4 flex items-center gap-3">' +
+          '<div class="h-11 w-11 rounded-2xl flex items-center justify-center shrink-0 shadow-sm ' + k.color + '"><i class="fa-solid ' + k.icon + ' text-base"></i></div>' +
+          '<div class="min-w-0"><div class="text-[11px] font-semibold text-slate-500 truncate">' + k.label + '</div><div class="text-base sm:text-lg font-extrabold text-slate-900">' + k.val + '</div></div></div>';
+      }).join('');
+
+      document.getElementById('dashTodayFollowups').innerHTML = todayFollowups.length
+        ? todayFollowups.map(function (l) {
+            return '<div class="flex items-center justify-between p-2.5 rounded-xl bg-white border border-blue-100 gap-2">' +
+              '<div class="min-w-0"><div class="font-bold text-slate-900 truncate">' + escapeHtml(l.name) + '</div><div class="text-[11px] text-slate-600 truncate">' + escapeHtml(l.interest) + '</div></div>' +
+              '<button type="button" onclick="openWhatsApp(\'' + escapeHtml(l.phone) + '\', \'Hello from Shakti Infotech regarding your inquiry.\')" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white text-[10px] font-semibold shrink-0"><i class="fa-brands fa-whatsapp"></i> Remind</button></div>';
+          }).join('')
+        : '<p class="text-blue-700/70 py-2">No lead follow-ups due today (' + today + ').</p>';
+
+      document.getElementById('dashAmcAlerts').innerHTML = amcAlerts.length
+        ? amcAlerts.map(function (c) {
+            const st = getAmcStatus(c.amcExpiry);
+            return '<div class="flex items-center justify-between p-2.5 rounded-xl bg-white border border-amber-100 gap-2">' +
+              '<div class="min-w-0"><div class="font-bold text-slate-900 truncate">' + escapeHtml(c.name) + ' <span class="px-1.5 py-0.5 rounded-full text-[9px] font-bold ml-1 ' + st.cls + '">' + st.label + '</span></div><div class="text-[11px] text-slate-600 truncate">AMC Expiry: ' + escapeHtml(c.amcExpiry) + '</div></div>' +
+              '<button type="button" onclick="openWhatsApp(\'' + escapeHtml(c.phone) + '\', \'Hello, your AMC with Shakti Infotech expires on ' + escapeHtml(c.amcExpiry) + '. Contact 9702241234 to renew.\')" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white text-[10px] font-semibold shrink-0"><i class="fa-brands fa-whatsapp"></i> Remind</button></div>';
+          }).join('')
+        : '<p class="text-amber-800/70 py-2">No AMCs expiring within 30 days.</p>';
+
+      const openList = state.tickets.filter(function (t) { return t.status !== 'Completed'; }).slice(0, 4);
+      document.getElementById('dashOpenTickets').innerHTML = openList.length
+        ? openList.map(function (t) {
+            return '<div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200 gap-2">' +
+              '<div class="min-w-0"><div class="font-bold text-slate-900 truncate">' + escapeHtml(t.customer) + '</div><div class="text-[11px] text-slate-600 truncate">' + escapeHtml(t.issue) + '</div></div>' +
+              '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 shrink-0">' + escapeHtml(t.status) + '</span></div>';
+          }).join('')
+        : '<p class="text-slate-400 py-2">All tickets are completed.</p>';
+
+      document.getElementById('dashPendingPayments').innerHTML = pendingFollowups.length
+        ? pendingFollowups.slice(0, 4).map(function (v) {
+            return '<div class="flex items-center justify-between p-2.5 rounded-xl bg-red-50/60 border border-red-100 gap-2">' +
+              '<div class="min-w-0"><div class="font-bold text-slate-800 truncate">' + escapeHtml(v.customer) + '</div><div class="text-[11px] text-slate-500">Due: <strong class="text-red-700">' + formatINR(v.balance) + '</strong></div></div>' +
+              '<button type="button" onclick="openWhatsApp(\'' + escapeHtml(v.phone) + '\', \'Reminder from Shakti Infotech: pending balance of ' + formatINR(v.balance) + '.\')" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[10px] font-semibold shrink-0"><i class="fa-brands fa-whatsapp"></i> Remind</button></div>';
+          }).join('')
+        : '<p class="text-slate-400 py-2">All invoices are settled.</p>';
+    }
+
+    // ==================== LEADS ====================
+    function openLeadModal(id) {
+      if (id) {
+        const l = state.leads.find(function (x) { return x.id === id; });
+        if (!l) return;
+        document.getElementById('leadModalTitle').textContent = 'Edit Lead';
+        document.getElementById('leadId').value = l.id;
+        document.getElementById('leadName').value = l.name;
+        document.getElementById('leadPhone').value = l.phone;
+        document.getElementById('leadAddress').value = l.address || '';
+        document.getElementById('leadInterest').value = l.interest;
+        document.getElementById('leadValue').value = l.value || 0;
+        document.getElementById('leadStage').value = l.stage;
+        document.getElementById('leadFollowup').value = l.followup || '';
+        document.getElementById('leadNotes').value = l.notes || '';
+      } else {
+        document.getElementById('leadModalTitle').textContent = 'Add Lead';
+        document.getElementById('leadForm').reset();
+        document.getElementById('leadId').value = '';
+        document.getElementById('leadFollowup').value = new Date().toISOString().split('T')[0];
+      }
+      openModal('leadModal');
+    }
+
+    document.getElementById('leadForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const id = document.getElementById('leadId').value || 'L-' + Date.now().toString().slice(-4);
+      const data = {
+        id: id,
+        name: document.getElementById('leadName').value.trim(),
+        phone: document.getElementById('leadPhone').value.trim(),
+        address: document.getElementById('leadAddress').value.trim(),
+        interest: document.getElementById('leadInterest').value.trim(),
+        value: Number(document.getElementById('leadValue').value) || 0,
+        stage: document.getElementById('leadStage').value,
+        followup: document.getElementById('leadFollowup').value,
+        notes: document.getElementById('leadNotes').value.trim()
+      };
+      const idx = state.leads.findIndex(function (x) { return x.id === id; });
+      if (idx >= 0) state.leads[idx] = data; else state.leads.unshift(data);
+      saveState();
+      closeModal('leadModal');
+      if (activeTab === 'leads') renderLeads();
+      if (activeTab === 'dashboard') renderDashboard();
+      showToast('Lead saved.');
+    });
+
+    function deleteLead(id) {
+      state.leads = state.leads.filter(function (l) { return l.id !== id; });
+      saveState();
+      renderLeads();
+      showToast('Lead deleted.', 'info');
+    }
+
+    function createQuoteFromLead(leadId) {
+      const l = state.leads.find(function (x) { return x.id === leadId; });
+      if (l) openQuoteModal(null, l);
+    }
+
+    function renderLeads() {
+      const q = document.getElementById('leadSearch').value.toLowerCase();
+      const st = document.getElementById('leadStageFilter').value;
+      const list = state.leads.filter(function (l) {
+        return (l.name + ' ' + l.phone + ' ' + l.interest).toLowerCase().includes(q) && (st === 'ALL' || l.stage === st);
+      });
+      document.getElementById('leadsList').innerHTML = list.length ? list.map(function (l) {
+        return '<div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex flex-col justify-between gap-3">' +
+          '<div><div class="flex items-start justify-between gap-2"><div><h4 class="font-bold text-slate-900 text-sm">' + escapeHtml(l.name) + '</h4><p class="text-[11px] text-slate-500">' + escapeHtml(l.phone) + '</p></div>' +
+          '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 text-blue-800 shrink-0">' + escapeHtml(l.stage) + '</span></div>' +
+          '<p class="text-xs text-slate-700 mt-2 font-medium">' + escapeHtml(l.interest) + '</p>' +
+          '<div class="text-[11px] text-slate-500 mt-1">Est: <strong>' + formatINR(l.value) + '</strong> &bull; Follow-up: ' + escapeHtml(l.followup || '—') + '</div></div>' +
+          '<div class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-100">' +
+          '<button type="button" onclick="openWhatsApp(\'' + escapeHtml(l.phone) + '\', \'Hello from Shakti Infotech!\')" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white text-[11px] font-semibold"><i class="fa-brands fa-whatsapp"></i></button>' +
+          '<button type="button" onclick="createQuoteFromLead(\'' + l.id + '\')" class="px-2.5 py-1.5 rounded-lg bg-blue-600 text-white text-[11px] font-semibold"><i class="fa-solid fa-file-invoice"></i> Quote</button>' +
+          '<button type="button" onclick="openLeadModal(\'' + l.id + '\')" class="px-2 py-1.5 rounded-lg border border-slate-200 text-slate-600 text-[11px] ml-auto"><i class="fa-solid fa-pen"></i></button>' +
+          '<button type="button" onclick="deleteLead(\'' + l.id + '\')" class="px-2 py-1.5 rounded-lg border border-red-200 text-red-600 text-[11px]"><i class="fa-solid fa-trash"></i></button>' +
+          '</div></div>';
+      }).join('') : '<div class="col-span-full text-center py-10 text-slate-400 text-xs">No leads found.</div>';
+    }
+
+    // ==================== QUOTATIONS ====================
+    function openQuoteModal(id, prefillLead) {
+      refreshAllDatalists();
+      document.getElementById('quoteItemsContainer').innerHTML = '';
+      document.getElementById('quoteCatalogSelect').innerHTML = state.products.map(function (p) {
+        return '<option value="' + p.id + '">' + escapeHtml(p.name) + (p.hsn ? ' [HSN: ' + escapeHtml(p.hsn) + ']' : '') + ' — ' + formatINR(p.rate) + '</option>';
+      }).join('');
+      if (id) {
+        const q = state.quotations.find(function (x) { return x.id === id; });
+        if (!q) return;
+        document.getElementById('quoteModalTitle').textContent = 'Edit Quotation (' + q.quoteNumber + ')';
+        document.getElementById('quoteId').value = q.id;
+        document.getElementById('quoteNumber').value = q.quoteNumber;
+        document.getElementById('quoteDate').value = q.date;
+        document.getElementById('quoteValidUntil').value = q.validUntil;
+        document.getElementById('quoteCustomer').value = q.customer;
+        document.getElementById('quotePhone').value = q.phone;
+        document.getElementById('quoteAddress').value = q.address || '';
+        document.getElementById('quoteGstin').value = q.gstin || '';
+        document.getElementById('quoteGstToggle').checked = !!q.applyGst;
+        document.getElementById('quoteStatus').value = q.status;
+        document.getElementById('quoteNotes').value = q.notes || '';
+        (q.items || []).forEach(function (it) { addQuoteRow(it.desc, it.qty || 1, it.rate || 0, it.warranty || '', it.hsn || ''); });
+      } else {
+        document.getElementById('quoteModalTitle').textContent = 'Create Quotation';
+        document.getElementById('quoteForm').reset();
+        document.getElementById('quoteId').value = '';
+        document.getElementById('quoteNumber').value = nextQuoteNumber();
+        document.getElementById('quoteDate').value = new Date().toISOString().split('T')[0];
+        document.getElementById('quoteValidUntil').value = new Date(Date.now() + 15 * 86400000).toISOString().split('T')[0];
+        document.getElementById('quoteStatus').value = 'Sent';
+        if (prefillLead) {
+          document.getElementById('quoteCustomer').value = prefillLead.name;
+          document.getElementById('quotePhone').value = prefillLead.phone;
+          document.getElementById('quoteAddress').value = prefillLead.address || '';
+          addQuoteRow(prefillLead.interest, 1, prefillLead.value || 0, '1 Year');
+        } else {
+          addQuoteRow('4 Camera Complete CCTV Kit (Installed)', 1, 14500, '1 Year');
+        }
+      }
+      recalcQuoteTotals();
+      openModal('quoteModal');
+    }
+
+    function quickAddQuoteItem() {
+      const pid = document.getElementById('quoteCatalogSelect').value;
+      const p = state.products.find(function (x) { return x.id === pid; });
+      if (p) addQuoteRow(p.name, 1, p.rate, p.type === 'Product' ? '1 Year' : '', p.hsn || '', p.gstRate != null ? p.gstRate : 18);
+    }
+
+    function addQuoteRow(desc, qty, rate, warranty, hsn, gstRate) {
+      const row = document.createElement('div');
+      row.className = 'quote-row grid grid-cols-12 gap-1.5 items-center';
+      row.innerHTML =
+        '<input type="text" placeholder="Item / Service" value="' + escapeHtml(desc) + '" class="col-span-4 rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs q-desc" />' +
+        '<input type="text" placeholder="HSN/SAC" value="' + escapeHtml(hsn || '') + '" class="col-span-2 rounded-lg border border-slate-300 bg-white px-1.5 py-1.5 text-[11px] font-mono uppercase q-hsn" />' +
+        '<input type="number" min="1" value="' + (qty || 1) + '" oninput="recalcQuoteTotals()" placeholder="Qty" class="col-span-1 rounded-lg border border-slate-300 bg-white px-1.5 py-1.5 text-xs q-qty" />' +
+        '<input type="number" min="0" value="' + (rate || 0) + '" oninput="recalcQuoteTotals()" placeholder="Rate" class="col-span-2 rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs font-semibold q-rate" />' +
+        '<input type="text" placeholder="Warranty" value="' + escapeHtml(warranty) + '" class="col-span-2 rounded-lg border border-slate-300 bg-white px-1.5 py-1.5 text-[11px] q-warranty" />' +
+        '<button type="button" onclick="this.parentElement.remove(); recalcQuoteTotals();" class="col-span-1 text-red-500 font-bold text-sm">&times;</button>';
+      document.getElementById('quoteItemsContainer').appendChild(row);
+      recalcQuoteTotals();
+    }
+
+    function recalcQuoteTotals() {
+      let subtotal = 0;
+      document.querySelectorAll('.quote-row').forEach(function (r) {
+        subtotal += (Number(r.querySelector('.q-qty').value) || 0) * (Number(r.querySelector('.q-rate').value) || 0);
+      });
+      const applyGst = document.getElementById('quoteGstToggle').checked;
+      const cgst = applyGst ? Math.round(subtotal * 0.09) : 0;
+      const sgst = applyGst ? Math.round(subtotal * 0.09) : 0;
+      document.getElementById('quoteSubtotalDisplay').textContent = formatINR(subtotal);
+      document.getElementById('quoteTaxRow').classList.toggle('hidden', !applyGst);
+      document.getElementById('quoteCgstDisplay').textContent = formatINR(cgst);
+      document.getElementById('quoteSgstDisplay').textContent = formatINR(sgst);
+      document.getElementById('quoteTotalDisplay').textContent = formatINR(subtotal + cgst + sgst);
+    }
+
+    document.getElementById('quoteForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const existingId = document.getElementById('quoteId').value;
+      const id = existingId || 'Q-' + Date.now().toString().slice(-4);
+      const items = [];
+      document.querySelectorAll('.quote-row').forEach(function (r) {
+        const desc = r.querySelector('.q-desc').value.trim();
+        const hsnEl = r.querySelector('.q-hsn');
+        const hsn = hsnEl ? hsnEl.value.trim().toUpperCase() : '';
+        const qty = Number(r.querySelector('.q-qty').value) || 1;
+        const rate = Number(r.querySelector('.q-rate').value) || 0;
+        const warranty = r.querySelector('.q-warranty').value.trim();
+        if (desc || rate > 0) items.push({ desc: desc, hsn: hsn, qty: qty, rate: rate, warranty: warranty });
+      });
+      const subtotal = items.reduce(function (s, i) { return s + (i.qty * i.rate); }, 0);
+      const applyGst = document.getElementById('quoteGstToggle').checked;
+      const cgst = applyGst ? Math.round(subtotal * 0.09) : 0;
+      const sgst = applyGst ? Math.round(subtotal * 0.09) : 0;
+      const data = {
+        id: id,
+        quoteNumber: document.getElementById('quoteNumber').value,
+        date: document.getElementById('quoteDate').value,
+        validUntil: document.getElementById('quoteValidUntil').value,
+        customer: document.getElementById('quoteCustomer').value.trim(),
+        phone: document.getElementById('quotePhone').value.trim(),
+        address: document.getElementById('quoteAddress').value.trim(),
+        gstin: document.getElementById('quoteGstin').value.trim(),
+        items: items, applyGst: applyGst, subtotal: subtotal, cgst: cgst, sgst: sgst, total: subtotal + cgst + sgst,
+        status: document.getElementById('quoteStatus').value,
+        notes: document.getElementById('quoteNotes').value.trim()
+      };
+      const idx = state.quotations.findIndex(function (x) { return x.id === id; });
+      if (idx >= 0) state.quotations[idx] = data;
+      else { state.quotations.unshift(data); state.quoteSeq = (state.quoteSeq || 1) + 1; }
+      saveState();
+      closeModal('quoteModal');
+      if (activeTab === 'quotations') renderQuotations();
+      showToast('Quotation ' + data.quoteNumber + ' saved.');
+    });
+
+    function convertQuoteToTicket(id) {
+      const q = state.quotations.find(function (x) { return x.id === id; });
+      if (!q) return;
+      q.status = 'Converted';
+      const tId = 'TKT-' + Math.floor(1000 + Math.random() * 9000);
+      state.tickets.unshift({
+        id: tId, customer: q.customer, phone: q.phone, address: q.address,
+        category: 'CCTV Installation', tech: state.technicians[0] || 'Parth',
+        priority: 'Normal', status: 'Assigned', date: new Date().toISOString().split('T')[0],
+        issue: 'Approved Quote ' + q.quoteNumber + ' (' + formatINR(q.total) + ')'
+      });
+      saveState();
+      renderQuotations();
+      showToast('Quote converted to Ticket ' + tId);
+    }
+
+    function deleteQuote(id) {
+      state.quotations = state.quotations.filter(function (q) { return q.id !== id; });
+      saveState();
+      renderQuotations();
+      showToast('Quotation deleted.', 'info');
+    }
+
+    function openQuoteReportModal(id) {
+      const q = state.quotations.find(function (x) { return x.id === id; });
+      if (!q) return;
+      const logo = state.customLogo ? '<img src="' + state.customLogo + '" class="h-12 w-auto object-contain" alt="Logo" />' : getDefaultSvgLogo('h-12');
+      const rows = (q.items || []).map(function (it) {
+        return '<tr><td class="border border-slate-200 px-3 py-2">' + escapeHtml(it.desc) + '</td>' +
+          '<td class="border border-slate-200 px-2 py-2 text-center font-mono text-[11px]">' + escapeHtml(it.hsn || '—') + '</td>' +
+          '<td class="border border-slate-200 px-2 py-2 text-center">' + it.qty + '</td>' +
+          '<td class="border border-slate-200 px-3 py-2 text-right">' + formatINR(it.rate) + '</td>' +
+          '<td class="border border-slate-200 px-2 py-2 text-center">' + escapeHtml(it.warranty || '—') + '</td>' +
+          '<td class="border border-slate-200 px-3 py-2 text-right font-semibold">' + formatINR(it.qty * it.rate) + '</td></tr>';
+      }).join('');
+      const gstRows = q.applyGst
+        ? '<tr><td colspan="5" class="border border-slate-200 px-3 py-1.5 text-right">CGST (9%)</td><td class="border border-slate-200 px-3 py-1.5 text-right">' + formatINR(q.cgst) + '</td></tr>' +
+          '<tr><td colspan="5" class="border border-slate-200 px-3 py-1.5 text-right">SGST (9%)</td><td class="border border-slate-200 px-3 py-1.5 text-right">' + formatINR(q.sgst) + '</td></tr>'
+        : '';
+
+      document.getElementById('printArea').innerHTML =
+        '<div class="flex items-start justify-between border-b-2 border-[#C8102E] pb-4">' +
+          '<div class="space-y-1">' + logo +
+            '<p class="text-[10px] text-slate-600 max-w-xs">' + COMPANY_INFO.address + '</p>' +
+            '<p class="text-[10px] font-semibold text-slate-700">Ph: ' + COMPANY_INFO.phone + ' &bull; ' + COMPANY_INFO.email + '</p>' +
+            '<p class="text-[10px] font-bold text-slate-800">GSTIN: <span class="font-mono">' + escapeHtml(getCompanyGstin()) + '</span></p>' +
+          '</div>' +
+          '<div class="text-right">' +
+            '<div class="text-sm font-extrabold text-[#C8102E] uppercase">Quotation / Estimate</div>' +
+            '<div class="text-[11px] text-slate-600">Quote #: <strong>' + escapeHtml(q.quoteNumber) + '</strong></div>' +
+            '<div class="text-[11px] text-slate-600">Date: <strong>' + escapeHtml(q.date) + '</strong></div>' +
+            '<div class="text-[11px] text-slate-600">Valid Until: <strong>' + escapeHtml(q.validUntil) + '</strong></div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="bg-slate-50 p-3 rounded-xl border border-slate-200">' +
+          '<div class="text-[10px] font-bold uppercase text-slate-500">Prepared For</div>' +
+          '<div class="font-bold text-slate-900 text-sm">' + escapeHtml(q.customer) + '</div>' +
+          '<div>' + escapeHtml(q.phone) + (q.gstin ? ' &bull; GSTIN: <strong>' + escapeHtml(q.gstin) + '</strong>' : '') + '</div>' +
+          '<div class="text-[11px] text-slate-600">' + escapeHtml(q.address || '—') + '</div>' +
+        '</div>' +
+        '<table class="w-full border-collapse border border-slate-200 text-xs">' +
+          '<thead><tr class="bg-slate-100"><th class="border border-slate-200 px-3 py-2 text-left">Item / Service</th><th class="border border-slate-200 px-2 py-2 text-center">HSN/SAC</th><th class="border border-slate-200 px-2 py-2 text-center">Qty</th><th class="border border-slate-200 px-3 py-2 text-right">Rate</th><th class="border border-slate-200 px-2 py-2 text-center">Warranty</th><th class="border border-slate-200 px-3 py-2 text-right">Amount</th></tr></thead>' +
+          '<tbody>' + rows + '</tbody>' +
+          '<tfoot><tr class="bg-slate-50"><td colspan="5" class="border border-slate-200 px-3 py-2 text-right font-semibold">Subtotal</td><td class="border border-slate-200 px-3 py-2 text-right font-semibold">' + formatINR(q.subtotal) + '</td></tr>' +
+          gstRows +
+          '<tr class="bg-slate-100 font-extrabold text-sm"><td colspan="5" class="border border-slate-200 px-3 py-2 text-right">Grand Total</td><td class="border border-slate-200 px-3 py-2 text-right text-[#C8102E]">' + formatINR(q.total) + '</td></tr></tfoot>' +
+        '</table>' +
+        (q.notes ? '<div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-[11px]"><strong>Terms &amp; Warranty:</strong> ' + escapeHtml(q.notes) + '</div>' : '');
+
+      document.getElementById('reportWhatsAppBtn').onclick = function () {
+        openWhatsApp(q.phone, 'Shakti Infotech Quotation (' + q.quoteNumber + ') Total: ' + formatINR(q.total) + ' Valid till ' + q.validUntil);
+      };
+      openModal('reportModal');
+    }
+
+    function renderQuotations() {
+      const qSearch = document.getElementById('quoteSearch').value.toLowerCase();
+      const st = document.getElementById('quoteStatusFilter').value;
+      const list = state.quotations.filter(function (q) {
+        return (q.quoteNumber + ' ' + q.customer + ' ' + q.phone).toLowerCase().includes(qSearch) && (st === 'ALL' || q.status === st);
+      });
+      document.getElementById('quotationsList').innerHTML = list.length ? list.map(function (q) {
+        return '<div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex flex-col justify-between gap-3">' +
+          '<div><div class="flex items-start justify-between gap-2"><div><span class="text-[10px] font-bold text-slate-400">' + escapeHtml(q.quoteNumber) + ' &bull; Valid till ' + escapeHtml(q.validUntil) + '</span>' +
+          '<h4 class="font-bold text-slate-900 text-sm">' + escapeHtml(q.customer) + '</h4><p class="text-[11px] text-slate-500">' + escapeHtml(q.phone) + '</p></div>' +
+          '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 text-blue-800">' + escapeHtml(q.status) + '</span></div>' +
+          '<div class="mt-2 font-extrabold text-slate-900 text-base">' + formatINR(q.total) + (q.applyGst ? ' <span class="text-[10px] text-emerald-700 font-semibold">(Incl. GST)</span>' : '') + '</div></div>' +
+          '<div class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-100">' +
+          '<button type="button" onclick="openQuoteReportModal(\'' + q.id + '\')" class="px-2.5 py-1.5 rounded-lg bg-blue-600 text-white text-[11px] font-semibold"><i class="fa-solid fa-file-pdf"></i> PDF</button>' +
+          '<button type="button" onclick="convertQuoteToTicket(\'' + q.id + '\')" class="px-2.5 py-1.5 rounded-lg bg-slate-800 text-white text-[11px] font-semibold">&rarr; Ticket</button>' +
+          '<button type="button" onclick="openQuoteModal(\'' + q.id + '\')" class="px-2 py-1.5 rounded-lg border border-slate-200 text-slate-600 text-[11px] ml-auto"><i class="fa-solid fa-pen"></i></button>' +
+          '<button type="button" onclick="deleteQuote(\'' + q.id + '\')" class="px-2 py-1.5 rounded-lg border border-red-200 text-red-600 text-[11px]"><i class="fa-solid fa-trash"></i></button>' +
+          '</div></div>';
+      }).join('') : '<div class="col-span-full text-center py-10 text-slate-400 text-xs">No quotations found.</div>';
+    }
+
+    // ==================== CUSTOMERS ====================
+    function addAssetRow(type, brandModel, serial, warrantyExpiry) {
+      const row = document.createElement('div');
+      row.className = 'asset-row grid grid-cols-12 gap-1.5 items-center';
+      row.innerHTML =
+        '<input type="text" placeholder="Type" value="' + escapeHtml(type || 'DVR/NVR') + '" class="col-span-2 rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-[11px] a-type" />' +
+        '<input type="text" placeholder="Brand / Model" value="' + escapeHtml(brandModel || '') + '" class="col-span-3 rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-[11px] a-model" />' +
+        '<div class="col-span-3 flex items-center gap-1">' +
+          '<input type="text" placeholder="Serial No." value="' + escapeHtml(serial || '') + '" class="w-full min-w-0 rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-[11px] font-mono a-serial" />' +
+          '<button type="button" onclick="openBarcodeScanner(this, \'.a-serial\')" class="shrink-0 px-2 py-1.5 rounded-lg bg-slate-800 text-white text-[11px] hover:bg-slate-900" title="Scan Barcode"><i class="fa-solid fa-barcode"></i></button>' +
+        '</div>' +
+        '<input type="date" value="' + escapeHtml(warrantyExpiry || '') + '" class="col-span-3 rounded-lg border border-slate-300 bg-white px-1.5 py-1.5 text-[11px] a-warranty" />' +
+        '<button type="button" onclick="this.parentElement.remove()" class="col-span-1 text-red-500 font-bold">&times;</button>';
+      document.getElementById('custAssetsContainer').appendChild(row);
+    }
+
+    function openCustomerModal(id) {
+      document.getElementById('custAssetsContainer').innerHTML = '';
+      if (id) {
+        const c = state.customers.find(function (x) { return x.id === id; });
+        if (!c) return;
+        document.getElementById('customerModalTitle').textContent = 'Edit Customer';
+        document.getElementById('customerId').value = c.id;
+        document.getElementById('custName').value = c.name;
+        document.getElementById('custPhone').value = c.phone;
+        document.getElementById('custAddress').value = c.address || '';
+        document.getElementById('custGstin').value = c.gstin || '';
+        document.getElementById('custSiteType').value = c.siteType || 'Shop';
+        document.getElementById('custBrand').value = c.brand || 'CP Plus';
+        document.getElementById('custSystemDetails').value = c.systemDetails || '';
+        document.getElementById('custAmcStart').value = c.amcStart || '';
+        document.getElementById('custAmcExpiry').value = c.amcExpiry || '';
+        document.getElementById('custAmcValue').value = c.amcValue || '';
+        document.getElementById('custNotes').value = c.notes || '';
+        (c.assets || []).forEach(function (a) { addAssetRow(a.type, a.brandModel, a.serial, a.warrantyExpiry); });
+      } else {
+        document.getElementById('customerModalTitle').textContent = 'Add Customer';
+        document.getElementById('customerForm').reset();
+        document.getElementById('customerId').value = '';
+        document.getElementById('custAmcValue').value = '';
+      }
+      openModal('customerModal');
+    }
+
+    document.getElementById('customerForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const id = document.getElementById('customerId').value || 'C-' + Date.now().toString().slice(-4);
+      const assets = [];
+      document.querySelectorAll('.asset-row').forEach(function (r) {
+        const type = r.querySelector('.a-type').value.trim();
+        const brandModel = r.querySelector('.a-model').value.trim();
+        const serial = r.querySelector('.a-serial').value.trim();
+        const warrantyExpiry = r.querySelector('.a-warranty').value;
+        if (type || brandModel || serial) assets.push({ type: type, brandModel: brandModel, serial: serial, warrantyExpiry: warrantyExpiry });
+      });
+      const data = {
+        id: id,
+        name: document.getElementById('custName').value.trim(),
+        phone: document.getElementById('custPhone').value.trim(),
+        address: document.getElementById('custAddress').value.trim(),
+        gstin: document.getElementById('custGstin').value.trim(),
+        siteType: document.getElementById('custSiteType').value,
+        brand: document.getElementById('custBrand').value,
+        systemDetails: document.getElementById('custSystemDetails').value.trim(),
+        amcStart: document.getElementById('custAmcStart').value,
+        amcExpiry: document.getElementById('custAmcExpiry').value,
+        amcValue: Number(document.getElementById('custAmcValue').value) || 0,
+        notes: document.getElementById('custNotes').value.trim(),
+        assets: assets
+      };
+      const idx = state.customers.findIndex(function (x) { return x.id === id; });
+      if (idx >= 0) state.customers[idx] = data; else state.customers.unshift(data);
+      saveState();
+      refreshAllDatalists();
+      closeModal('customerModal');
+      renderCustomers();
+      showToast('Customer saved.');
+    });
+
+    function openCustomerDetail(id) {
+      selectedCustomerId = id;
+      switchTab('customer-detail');
+    }
+
+    function renderCustomerDetailTab(id) {
+      const switcher = document.getElementById('custDetailSwitcher');
+      const body = document.getElementById('customerDetailTabBody');
+      const title = document.getElementById('custDetailTabTitle');
+
+      if (switcher) {
+        switcher.innerHTML = state.customers.map(function (item) {
+          return '<option value="' + item.id + '"' + (item.id === id ? ' selected' : '') + '>' + escapeHtml(item.name) + '</option>';
+        }).join('');
+      }
+
+      const c = state.customers.find(function (x) { return x.id === id; });
+      if (!c) {
+        title.textContent = 'Customer Details';
+        body.innerHTML = '<div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-slate-500">No customer selected yet. Click <strong>Add Customer</strong> above to create your first client profile.</div>';
+        return;
+      }
+
+      selectedCustomerId = c.id;
+      const nameLower = c.name.toLowerCase();
+      const quotes = state.quotations.filter(function (q) { return q.customer.toLowerCase() === nameLower; });
+      const visits = state.visits.filter(function (v) { return v.customer.toLowerCase() === nameLower; });
+      const invoices = visits.filter(function (v) { return v.chargeable; });
+      const tickets = state.tickets.filter(function (t) { return t.customer.toLowerCase() === nameLower; });
+      const totalBilled = invoices.reduce(function (s, v) { return s + (Number(v.total) || 0); }, 0);
+      const totalPaid = invoices.reduce(function (s, v) { return s + (Number(v.paid) || 0); }, 0);
+      const totalDue = invoices.reduce(function (s, v) { return s + (Number(v.balance) || 0); }, 0);
+      const amc = getAmcStatus(c.amcExpiry);
+
+      title.textContent = c.name;
+      body.innerHTML =
+        // Customer Header Card
+        '<div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 grid grid-cols-1 md:grid-cols-2 gap-4">' +
+          '<div class="space-y-1">' +
+            '<div class="flex items-center gap-2"><h3 class="text-base font-extrabold text-slate-900">' + escapeHtml(c.name) + '</h3>' +
+            '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700">' + escapeHtml(c.siteType) + '</span></div>' +
+            '<div class="text-slate-600"><i class="fa-solid fa-phone text-[10px] mr-1.5 text-emerald-700"></i>' + escapeHtml(c.phone) + '</div>' +
+            '<div class="text-slate-600"><i class="fa-solid fa-location-dot text-[10px] mr-1.5 text-red-600"></i>' + escapeHtml(c.address || '—') + '</div>' +
+            (c.gstin ? '<div class="text-[11px] font-mono text-slate-700 pt-0.5">GSTIN: ' + escapeHtml(c.gstin) + '</div>' : '') +
+            (c.notes ? '<div class="text-[11px] text-slate-500 pt-1 italic">' + escapeHtml(c.notes) + '</div>' : '') +
+          '</div>' +
+          '<div class="space-y-2 md:text-right flex flex-col justify-between">' +
+            '<div class="space-y-1">' +
+              '<div>System: <strong>' + escapeHtml(c.brand) + '</strong></div>' +
+              '<div class="text-[11px] text-slate-600">' + escapeHtml(c.systemDetails || '—') + '</div>' +
+              '<div>AMC: <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ' + amc.cls + '">' + amc.label + '</span> ' +
+                (c.amcExpiry ? '<span class="text-[11px] text-slate-500">(' + escapeHtml(c.amcStart || '—') + ' to ' + escapeHtml(c.amcExpiry) + ')</span>' : '') +
+              '</div>' +
+            '</div>' +
+            '<div class="flex flex-wrap md:justify-end gap-2 pt-2">' +
+              '<button type="button" onclick="openWhatsApp(\'' + escapeHtml(c.phone) + '\', \'Hello ' + escapeHtml(c.name) + ' from Shakti Infotech!\')" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-semibold"><i class="fa-brands fa-whatsapp mr-1"></i> WhatsApp</button>' +
+              (isAdmin() ? '<button type="button" onclick="openCustomerModal(\'' + c.id + '\')" class="px-3 py-1.5 rounded-xl border border-slate-300 text-slate-700 text-xs font-semibold"><i class="fa-solid fa-pen mr-1"></i> Edit Profile</button>' : '') +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+
+        // Billing KPI Strip
+        '<div class="grid grid-cols-3 gap-3 text-center">' +
+          '<div class="bg-blue-50 border border-blue-200 rounded-2xl p-3.5"><div class="text-[10px] font-bold uppercase text-blue-700">Total Billed</div><div class="text-base sm:text-lg font-extrabold text-blue-900 mt-0.5">' + formatINR(totalBilled) + '</div></div>' +
+          '<div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3.5"><div class="text-[10px] font-bold uppercase text-emerald-700">Total Paid</div><div class="text-base sm:text-lg font-extrabold text-emerald-900 mt-0.5">' + formatINR(totalPaid) + '</div></div>' +
+          '<div class="bg-red-50 border border-red-200 rounded-2xl p-3.5"><div class="text-[10px] font-bold uppercase text-red-700">Balance Due</div><div class="text-base sm:text-lg font-extrabold text-red-900 mt-0.5">' + formatINR(totalDue) + '</div></div>' +
+        '</div>' +
+
+        // 2x2 Detailed Sections
+        '<div class="grid grid-cols-1 lg:grid-cols-2 gap-4">' +
+          // Assets & Warranty Serials
+          '<div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-2">' +
+            '<h4 class="font-bold text-slate-900 text-sm flex items-center gap-2"><i class="fa-solid fa-barcode text-[#0b4619]"></i> Assets &amp; Warranty Serials (' + ((c.assets || []).length) + ')</h4>' +
+            ((c.assets || []).length ? c.assets.map(function (a) {
+              return '<div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex flex-wrap justify-between gap-2">' +
+                '<span><strong>' + escapeHtml(a.type) + '</strong> — ' + escapeHtml(a.brandModel) + '</span>' +
+                '<span class="font-mono text-[11px] text-slate-600">' + escapeHtml(a.serial) + (a.warrantyExpiry ? ' &bull; Exp: ' + escapeHtml(a.warrantyExpiry) : '') + '</span></div>';
+            }).join('') : '<p class="text-slate-400 py-2">No serial numbers recorded.</p>') +
+          '</div>' +
+
+          // Quotations
+          '<div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-2">' +
+            '<div class="flex items-center justify-between"><h4 class="font-bold text-slate-900 text-sm flex items-center gap-2"><i class="fa-solid fa-file-invoice text-purple-600"></i> Quotations (' + quotes.length + ')</h4>' +
+            '<button type="button" onclick="openQuoteModal(null, { name: \'' + escapeHtml(c.name) + '\', phone: \'' + escapeHtml(c.phone) + '\', address: \'' + escapeHtml(c.address || '') + '\', interest: \'\', value: 0 })" class="text-[11px] font-bold text-purple-700 hover:underline">+ New Quote</button></div>' +
+            (quotes.length ? quotes.map(function (q) {
+              return '<div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex flex-wrap items-center justify-between gap-2">' +
+                '<div><strong>' + escapeHtml(q.quoteNumber) + '</strong> <span class="text-slate-500">(' + escapeHtml(q.date) + ')</span> <span class="px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-purple-100 text-purple-800 ml-1">' + escapeHtml(q.status) + '</span></div>' +
+                '<div class="flex items-center gap-2"><span class="font-bold text-slate-900">' + formatINR(q.total) + '</span>' +
+                '<button type="button" onclick="openQuoteReportModal(\'' + q.id + '\')" class="px-2 py-1 rounded-lg bg-purple-600 text-white text-[10px] font-semibold"><i class="fa-solid fa-file-pdf"></i> PDF</button></div></div>';
+            }).join('') : '<p class="text-slate-400 py-2">No quotations yet.</p>') +
+          '</div>' +
+
+          // Invoices
+          '<div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-2">' +
+            '<h4 class="font-bold text-slate-900 text-sm flex items-center gap-2"><i class="fa-solid fa-receipt text-emerald-600"></i> Invoices (' + invoices.length + ')</h4>' +
+            (invoices.length ? invoices.map(function (v) {
+              return '<div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex flex-wrap items-center justify-between gap-2">' +
+                '<div><strong>' + escapeHtml(v.invoiceNumber || v.id) + '</strong> <span class="text-slate-500">(' + escapeHtml(v.date) + ')</span> ' +
+                  '<span class="px-1.5 py-0.5 rounded-full text-[9px] font-bold ml-1 ' + (v.balance > 0 ? 'bg-red-100 text-red-700' : 'bg-emerald-100 text-emerald-800') + '">' + escapeHtml(v.paymentStatus) + '</span></div>' +
+                '<div class="flex items-center gap-2"><span class="font-bold text-slate-900">' + formatINR(v.total) + (v.balance > 0 ? ' <span class="text-red-600 text-[10px]">(Due ' + formatINR(v.balance) + ')</span>' : '') + '</span>' +
+                '<button type="button" onclick="openReportModal(\'' + v.id + '\')" class="px-2 py-1 rounded-lg bg-emerald-600 text-white text-[10px] font-semibold"><i class="fa-solid fa-file-pdf"></i> PDF</button></div></div>';
+            }).join('') : '<p class="text-slate-400 py-2">No invoices yet.</p>') +
+          '</div>' +
+
+          // Service Reports & Visits
+          '<div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-2">' +
+            '<div class="flex items-center justify-between"><h4 class="font-bold text-slate-900 text-sm flex items-center gap-2"><i class="fa-solid fa-clipboard-check text-blue-600"></i> Service Reports &amp; Visits (' + visits.length + ')</h4>' +
+            '<button type="button" onclick="openVisitModal()" class="text-[11px] font-bold text-blue-700 hover:underline">+ Log Visit</button></div>' +
+            (visits.length ? visits.map(function (v) {
+              return '<div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex flex-wrap items-center justify-between gap-2">' +
+                '<div class="min-w-0 flex-1"><strong>' + escapeHtml(v.date) + '</strong> — Tech: ' + escapeHtml(v.tech) + '<div class="text-[11px] text-slate-600 truncate">' + escapeHtml(v.workDone) + '</div></div>' +
+                '<button type="button" onclick="openReportModal(\'' + v.id + '\')" class="px-2 py-1 rounded-lg bg-blue-600 text-white text-[10px] font-semibold shrink-0"><i class="fa-solid fa-file-pdf"></i> Report</button></div>';
+            }).join('') : '<p class="text-slate-400 py-2">No service reports logged yet.</p>') +
+            (tickets.length ? '<div class="pt-2 border-t border-slate-100 text-[11px] text-slate-500">Total linked service tickets: <strong>' + tickets.length + '</strong></div>' : '') +
+          '</div>' +
+        '</div>';
+    }
+
+    function deleteCustomer(id) {
+      state.customers = state.customers.filter(function (c) { return c.id !== id; });
+      saveState();
+      renderCustomers();
+      showToast('Customer deleted.', 'info');
+    }
+
+    function renewAmc(id) {
+      const c = state.customers.find(function (x) { return x.id === id; });
+      if (!c) return;
+      const base = (c.amcExpiry && new Date(c.amcExpiry).getTime() > Date.now())
+        ? new Date(c.amcExpiry)
+        : new Date();
+      c.amcStart = base.toISOString().split('T')[0];
+      const nextYr = new Date(base.getTime());
+      nextYr.setFullYear(nextYr.getFullYear() + 1);
+      c.amcExpiry = nextYr.toISOString().split('T')[0];
+      saveState();
+      renderCustomers();
+      if (activeTab === 'dashboard') renderDashboard();
+      showToast('AMC renewed for ' + c.name + ' until ' + c.amcExpiry);
+    }
+
+    function createAmcTicket(id) {
+      const c = state.customers.find(function (x) { return x.id === id; });
+      if (!c) return;
+      const tId = 'TKT-' + Math.floor(1000 + Math.random() * 9000);
+      state.tickets.unshift({
+        id: tId,
+        customer: c.name,
+        phone: c.phone,
+        address: c.address || '',
+        category: 'AMC Service',
+        tech: state.technicians[0] || 'Parth',
+        priority: 'Normal',
+        status: 'Assigned',
+        date: new Date().toISOString().split('T')[0],
+        issue: 'Scheduled AMC Maintenance Visit (' + (c.brand || 'System') + ')'
+      });
+      saveState();
+      showToast('AMC Service Ticket ' + tId + ' created for ' + c.name);
+    }
+
+    function renderCustomers() {
+      const q = document.getElementById('customerSearch').value.toLowerCase();
+      const amcFilterEl = document.getElementById('customerAmcFilter');
+      const amcFilter = amcFilterEl ? amcFilterEl.value : 'ALL';
+      document.getElementById('addCustomerBtn').classList.toggle('hidden', !isAdmin());
+      const list = state.customers.filter(function (c) {
+        if (!c.amcExpiry) return false; // AMC-only view
+        const matchesSearch = (c.name + ' ' + c.phone + ' ' + c.address + ' ' + c.brand).toLowerCase().includes(q);
+        if (!matchesSearch) return false;
+        if (amcFilter === 'ALL') return true;
+        const diff = Math.ceil((new Date(c.amcExpiry).getTime() - Date.now()) / 86400000);
+        if (amcFilter === 'EXPIRED') return diff < 0;
+        if (amcFilter === 'EXPIRING') return diff >= 0 && diff <= 30;
+        if (amcFilter === 'ACTIVE') return diff > 30;
+        return true;
+      });
+      document.getElementById('customersList').innerHTML = list.length ? list.map(function (c) {
+        const st = getAmcStatus(c.amcExpiry);
+        return '<div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex flex-col justify-between gap-3">' +
+          '<div><div class="flex items-start justify-between gap-2"><div><h4 class="font-bold text-slate-900 text-sm">' + escapeHtml(c.name) + '</h4><p class="text-[11px] text-slate-500">' + escapeHtml(c.phone) + ' &bull; ' + escapeHtml(c.siteType) + '</p></div>' +
+          '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ' + st.cls + '">' + st.label + '</span></div>' +
+          '<p class="text-xs text-slate-600 mt-2">' + escapeHtml(c.brand) + ' — ' + escapeHtml(c.systemDetails || '—') + '</p>' +
+          '<div class="mt-2 p-2 rounded-xl bg-slate-50 border border-slate-100 text-[11px] flex flex-wrap justify-between gap-1">' +
+          '<span><i class="fa-solid fa-shield-halved text-emerald-700 mr-1"></i>AMC: <strong>' + escapeHtml((c.amcStart || '—') + ' to ' + c.amcExpiry) + '</strong></span>' +
+          (c.amcValue ? '<span class="font-bold text-slate-800">' + formatINR(c.amcValue) + '</span>' : '') +
+          '</div></div>' +
+          '<div class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-100">' +
+          '<button type="button" onclick="openCustomerDetail(\'' + c.id + '\')" class="px-2.5 py-1.5 rounded-lg bg-blue-600 text-white text-[11px] font-semibold"><i class="fa-solid fa-eye"></i> Details</button>' +
+          '<button type="button" onclick="createAmcTicket(\'' + c.id + '\')" class="px-2.5 py-1.5 rounded-lg bg-amber-500 text-white text-[11px] font-semibold" title="Create AMC Service Ticket"><i class="fa-solid fa-ticket"></i> AMC Visit</button>' +
+          (isAdmin() ? '<button type="button" onclick="renewAmc(\'' + c.id + '\')" class="px-2.5 py-1.5 rounded-lg bg-emerald-700 text-white text-[11px] font-semibold" title="Renew AMC for 1 Year"><i class="fa-solid fa-rotate"></i> Renew</button>' : '') +
+          '<button type="button" onclick="openWhatsApp(\'' + escapeHtml(c.phone) + '\', \'Hello ' + escapeHtml(c.name) + ' from Shakti Infotech! Your AMC expires on ' + escapeHtml(c.amcExpiry) + '.\')" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white text-[11px] font-semibold"><i class="fa-brands fa-whatsapp"></i></button>' +
+          (isAdmin() ? '<button type="button" onclick="openCustomerModal(\'' + c.id + '\')" class="px-2 py-1.5 rounded-lg border border-slate-200 text-slate-600 text-[11px] ml-auto"><i class="fa-solid fa-pen"></i></button><button type="button" onclick="deleteCustomer(\'' + c.id + '\')" class="px-2 py-1.5 rounded-lg border border-red-200 text-red-600 text-[11px]"><i class="fa-solid fa-trash"></i></button>' : '') +
+          '</div></div>';
+      }).join('') : '<div class="col-span-full text-center py-10 text-slate-400 text-xs">No active AMC contracts found. Add an AMC expiry date on a customer to track them here.</div>';
+    }
+
+    // ==================== PRODUCTS & SERVICES ====================
+    function openProductModal(id) {
+      if (id) {
+        const p = state.products.find(function (x) { return x.id === id; });
+        if (!p) return;
+        document.getElementById('productModalTitle').textContent = 'Edit Item';
+        document.getElementById('productId').value = p.id;
+        document.getElementById('prodName').value = p.name;
+        document.getElementById('prodCategory').value = p.category;
+        document.getElementById('prodType').value = p.type;
+        document.getElementById('prodRate').value = p.rate;
+        document.getElementById('prodSku').value = p.sku || '';
+        document.getElementById('prodHsn').value = p.hsn || '';
+        document.getElementById('prodGstRate').value = String(p.gstRate != null ? p.gstRate : 18);
+      } else {
+        document.getElementById('productModalTitle').textContent = 'Add Product / Service';
+        document.getElementById('productForm').reset();
+        document.getElementById('productId').value = '';
+        document.getElementById('prodHsn').value = '';
+        document.getElementById('prodGstRate').value = '18';
+      }
+      openModal('productModal');
+    }
+
+    document.getElementById('productForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const id = document.getElementById('productId').value || 'P-' + Date.now().toString().slice(-4);
+      const data = {
+        id: id,
+        name: document.getElementById('prodName').value.trim(),
+        category: document.getElementById('prodCategory').value,
+        type: document.getElementById('prodType').value,
+        rate: Number(document.getElementById('prodRate').value) || 0,
+        sku: document.getElementById('prodSku').value.trim(),
+        hsn: document.getElementById('prodHsn').value.trim().toUpperCase(),
+        gstRate: Number(document.getElementById('prodGstRate').value) || 0
+      };
+      const idx = state.products.findIndex(function (x) { return x.id === id; });
+      if (idx >= 0) state.products[idx] = data; else state.products.unshift(data);
+      saveState();
+      closeModal('productModal');
+      renderProducts();
+      showToast('Item saved.');
+    });
+
+    function deleteProduct(id) {
+      state.products = state.products.filter(function (p) { return p.id !== id; });
+      saveState();
+      renderProducts();
+      showToast('Item deleted.', 'info');
+    }
+
+    function renderProducts() {
+      const q = document.getElementById('productSearch').value.toLowerCase();
+      const cat = document.getElementById('productCategoryFilter').value;
+      const list = state.products.filter(function (p) {
+        return (p.name + ' ' + p.category + ' ' + (p.sku || '') + ' ' + (p.hsn || '')).toLowerCase().includes(q) && (cat === 'ALL' || p.category === cat);
+      });
+      document.getElementById('productsList').innerHTML = list.length ? list.map(function (p) {
+        const hsnLabel = p.hsn ? 'HSN/SAC: ' + escapeHtml(p.hsn) : '';
+        const gstLabel = 'GST: ' + (p.gstRate != null ? p.gstRate : 18) + '%';
+        return '<div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex flex-col justify-between gap-2">' +
+          '<div><div class="flex flex-wrap items-center gap-1.5">' +
+          '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700">' + escapeHtml(p.category) + '</span>' +
+          '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">' + gstLabel + '</span>' +
+          '</div>' +
+          '<h4 class="font-bold text-slate-900 text-sm mt-1.5">' + escapeHtml(p.name) + '</h4>' +
+          '<div class="flex items-baseline justify-between gap-2 mt-1">' +
+          '<div class="text-base font-extrabold text-[#0b4619]">' + formatINR(p.rate) + '</div>' +
+          (hsnLabel ? '<span class="text-[11px] font-mono text-slate-500">' + hsnLabel + '</span>' : '') +
+          '</div></div>' +
+          '<div class="flex items-center justify-end gap-1.5 pt-2 border-t border-slate-100">' +
+          '<button type="button" onclick="openProductModal(\'' + p.id + '\')" class="px-2 py-1 rounded-lg border border-slate-200 text-slate-600 text-[11px]"><i class="fa-solid fa-pen"></i></button>' +
+          '<button type="button" onclick="deleteProduct(\'' + p.id + '\')" class="px-2 py-1 rounded-lg border border-red-200 text-red-600 text-[11px]"><i class="fa-solid fa-trash"></i></button>' +
+          '</div></div>';
+      }).join('') : '<div class="col-span-full text-center py-10 text-slate-400 text-xs">No items found.</div>';
+    }
+
+    // ==================== TICKETS ====================
+    function openTicketModal(id) {
+      refreshAllDatalists();
+      if (id) {
+        const t = state.tickets.find(function (x) { return x.id === id; });
+        if (!t) return;
+        document.getElementById('ticketModalTitle').textContent = 'Edit Ticket (' + t.id + ')';
+        document.getElementById('ticketId').value = t.id;
+        document.getElementById('ticketCustomer').value = t.customer;
+        document.getElementById('ticketPhone').value = t.phone;
+        document.getElementById('ticketAddress').value = t.address || '';
+        document.getElementById('ticketCategory').value = t.category;
+        document.getElementById('ticketTech').value = t.tech;
+        document.getElementById('ticketPriority').value = t.priority;
+        document.getElementById('ticketStatus').value = t.status;
+        document.getElementById('ticketDate').value = t.date;
+        document.getElementById('ticketIssue').value = t.issue;
+        document.getElementById('ticketProduct').value = t.product || '';
+      } else {
+        document.getElementById('ticketModalTitle').textContent = 'New Service Ticket';
+        document.getElementById('ticketForm').reset();
+        document.getElementById('ticketId').value = '';
+        document.getElementById('ticketDate').value = new Date().toISOString().split('T')[0];
+        document.getElementById('ticketStatus').value = 'Assigned';
+        document.getElementById('ticketProduct').value = '';
+      }
+      openModal('ticketModal');
+    }
+
+    document.getElementById('ticketForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const id = document.getElementById('ticketId').value || 'TKT-' + Math.floor(1000 + Math.random() * 9000);
+      const data = {
+        id: id,
+        customer: document.getElementById('ticketCustomer').value.trim(),
+        phone: document.getElementById('ticketPhone').value.trim(),
+        address: document.getElementById('ticketAddress').value.trim(),
+        category: document.getElementById('ticketCategory').value,
+        tech: document.getElementById('ticketTech').value,
+        priority: document.getElementById('ticketPriority').value,
+        status: document.getElementById('ticketStatus').value,
+        date: document.getElementById('ticketDate').value,
+        issue: document.getElementById('ticketIssue').value.trim(),
+        product: document.getElementById('ticketProduct').value
+      };
+      const idx = state.tickets.findIndex(function (x) { return x.id === id; });
+      if (idx >= 0) state.tickets[idx] = data; else state.tickets.unshift(data);
+      saveState();
+      closeModal('ticketModal');
+      if (activeTab === 'tickets') renderTickets();
+      if (activeTab === 'dashboard') renderDashboard();
+      showToast('Ticket ' + data.id + ' saved.');
+    });
+
+    function deleteTicket(id) {
+      state.tickets = state.tickets.filter(function (t) { return t.id !== id; });
+      saveState();
+      renderTickets();
+      showToast('Ticket deleted.', 'info');
+    }
+
+    function updateTicketStatus(id, newStatus) {
+      const t = state.tickets.find(function (x) { return x.id === id; });
+      if (!t) return;
+      t.status = newStatus;
+      saveState();
+      renderTickets();
+      if (activeTab === 'dashboard') renderDashboard();
+      showToast('Ticket ' + id + ' marked as ' + newStatus);
+    }
+
+    function renderTickets() {
+      const q = document.getElementById('ticketSearch').value.toLowerCase();
+      const st = document.getElementById('ticketStatusFilter').value;
+      const pr = document.getElementById('ticketPriorityFilter').value;
+      const cat = document.getElementById('ticketCategoryFilter').value;
+      document.getElementById('addTicketBtn').classList.toggle('hidden', !isAdmin());
+
+      const roleTickets = state.tickets.filter(function (t) { return isAdmin() || t.tech === currentUser.name; });
+
+      // Live KPI summary strip
+      const countOpen = roleTickets.filter(function (t) { return t.status === 'Open'; }).length;
+      const countAssigned = roleTickets.filter(function (t) { return t.status === 'Assigned'; }).length;
+      const countProgress = roleTickets.filter(function (t) { return t.status === 'In Progress'; }).length;
+      const countDone = roleTickets.filter(function (t) { return t.status === 'Completed'; }).length;
+      const statsBar = document.getElementById('ticketStatsBar');
+      if (statsBar) {
+        const stats = [
+          { label: 'Open', val: countOpen, cls: 'bg-slate-50 border-slate-200 text-slate-800', badge: 'text-slate-600' },
+          { label: 'Assigned', val: countAssigned, cls: 'bg-blue-50 border-blue-200 text-blue-900', badge: 'text-blue-700' },
+          { label: 'In Progress', val: countProgress, cls: 'bg-amber-50 border-amber-200 text-amber-900', badge: 'text-amber-700' },
+          { label: 'Completed', val: countDone, cls: 'bg-emerald-50 border-emerald-200 text-emerald-900', badge: 'text-emerald-700' }
+        ];
+        statsBar.innerHTML = stats.map(function (s) {
+          return '<button type="button" onclick="document.getElementById(\'ticketStatusFilter\').value=\'' + s.label + '\'; renderTickets();" class="rounded-2xl border p-3 text-left transition hover:shadow-sm ' + s.cls + '">' +
+            '<div class="text-[10px] font-bold uppercase ' + s.badge + '">' + s.label + '</div>' +
+            '<div class="text-lg font-extrabold mt-0.5">' + s.val + '</div></button>';
+        }).join('');
+      }
+
+      const list = roleTickets.filter(function (t) {
+        const matchesSearch = (t.id + ' ' + t.customer + ' ' + (t.phone || '') + ' ' + (t.address || '') + ' ' + t.issue).toLowerCase().includes(q);
+        return matchesSearch &&
+          (st === 'ALL' || t.status === st) &&
+          (pr === 'ALL' || t.priority === pr) &&
+          (cat === 'ALL' || t.category === cat);
+      });
+
+      const statusBadgeMap = {
+        'Open':        'bg-slate-100 text-slate-700 border-slate-200',
+        'Assigned':    'bg-blue-100 text-blue-800 border-blue-200',
+        'In Progress': 'bg-amber-100 text-amber-800 border-amber-200',
+        'Completed':   'bg-emerald-100 text-emerald-800 border-emerald-200'
+      };
+      const priorityBorderMap = {
+        'Urgent': 'border-l-4 border-l-red-600',
+        'High':   'border-l-4 border-l-amber-500',
+        'Normal': 'border-l-4 border-l-emerald-600'
+      };
+      const priorityBadgeMap = {
+        'Urgent': 'bg-red-100 text-red-700',
+        'High':   'bg-amber-100 text-amber-800',
+        'Normal': 'bg-slate-100 text-slate-600'
+      };
+
+      document.getElementById('ticketsList').innerHTML = list.length ? list.map(function (t) {
+        const pBorder = priorityBorderMap[t.priority] || priorityBorderMap['Normal'];
+        const pBadge = priorityBadgeMap[t.priority] || priorityBadgeMap['Normal'];
+        const sBadge = statusBadgeMap[t.status] || statusBadgeMap['Open'];
+        const mapUrl = t.address ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(t.address) : '';
+        return '<div class="bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition p-4 flex flex-col justify-between gap-3 ' + pBorder + '">' +
+          '<div class="space-y-2">' +
+            '<div class="flex items-start justify-between gap-2">' +
+              '<div class="min-w-0">' +
+                '<div class="flex flex-wrap items-center gap-1.5">' +
+                  '<span class="text-[10px] font-bold text-slate-400 font-mono">' + escapeHtml(t.id) + '</span>' +
+                  '<span class="px-1.5 py-0.5 rounded-full text-[9px] font-bold ' + pBadge + '">' + escapeHtml(t.priority || 'Normal') + '</span>' +
+                  '<span class="text-[10px] text-slate-400">&bull; ' + escapeHtml(t.date) + '</span>' +
+                '</div>' +
+                '<h4 class="font-bold text-slate-900 text-sm mt-0.5 truncate">' + escapeHtml(t.customer) + '</h4>' +
+                '<p class="text-[11px] text-slate-500 flex flex-wrap items-center gap-1.5"><span class="font-semibold text-slate-700">' + escapeHtml(t.category) + '</span> &bull; <i class="fa-solid fa-user-gear text-[10px]"></i> ' + escapeHtml(t.tech) + '</p>' +
+              '</div>' +
+              '<select onchange="updateTicketStatus(\'' + t.id + '\', this.value)" class="rounded-full border px-2 py-1 text-[10px] font-bold cursor-pointer focus:outline-none ' + sBadge + '">' +
+                ['Open', 'Assigned', 'In Progress', 'Completed'].map(function (opt) {
+                  return '<option value="' + opt + '"' + (t.status === opt ? ' selected' : '') + '>' + opt + '</option>';
+                }).join('') +
+              '</select>' +
+            '</div>' +
+            '<p class="text-xs text-slate-700 bg-slate-50 border border-slate-100 rounded-xl p-2.5">' + escapeHtml(t.issue) + '</p>' +
+            (t.product ? '<div class="text-[11px] text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-lg px-2.5 py-1 font-semibold inline-flex items-center gap-1.5"><i class="fa-solid fa-box text-[10px]"></i> ' + escapeHtml(t.product) + '</div>' : '') +
+            (t.address ? '<div class="text-[11px] text-slate-500 truncate"><i class="fa-solid fa-location-dot text-red-500 mr-1"></i>' + escapeHtml(t.address) + '</div>' : '') +
+          '</div>' +
+          '<div class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-100">' +
+            '<button type="button" onclick="openVisitModal(null, \'' + t.id + '\')" class="px-2.5 py-1.5 rounded-lg brand-bg-green text-white text-[11px] font-semibold"><i class="fa-solid fa-clipboard-check mr-1"></i>Log Visit</button>' +
+            '<a href="tel:' + escapeHtml(t.phone) + '" class="px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 text-[11px] font-semibold" title="Call Customer"><i class="fa-solid fa-phone"></i></a>' +
+            '<button type="button" onclick="openWhatsApp(\'' + escapeHtml(t.phone) + '\', \'Hello ' + escapeHtml(t.customer) + ' from Shakti Infotech regarding Ticket ' + escapeHtml(t.id) + ' (' + escapeHtml(t.category) + ').\')" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white text-[11px] font-semibold" title="WhatsApp"><i class="fa-brands fa-whatsapp"></i></button>' +
+            (mapUrl ? '<a href="' + mapUrl + '" target="_blank" rel="noopener" class="px-2.5 py-1.5 rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-100 text-[11px] font-semibold" title="Open in Google Maps"><i class="fa-solid fa-diamond-turn-right"></i></a>' : '') +
+            (isAdmin() ? '<button type="button" onclick="openTicketModal(\'' + t.id + '\')" class="px-2 py-1.5 rounded-lg border border-slate-200 text-slate-600 text-[11px] ml-auto" title="Edit Ticket"><i class="fa-solid fa-pen"></i></button><button type="button" onclick="deleteTicket(\'' + t.id + '\')" class="px-2 py-1.5 rounded-lg border border-red-200 text-red-600 text-[11px]" title="Delete Ticket"><i class="fa-solid fa-trash"></i></button>' : '') +
+          '</div></div>';
+      }).join('') : '<div class="col-span-full text-center py-10 text-slate-400 text-xs">No tickets found matching your filters.</div>';
+    }
+
+    // ==================== VISITS & BILLING ====================
+    function initSignaturePad() {
+      sigCanvas = document.getElementById('signatureCanvas');
+      if (!sigCanvas) return;
+      sigCtx = sigCanvas.getContext('2d');
+      sigCtx.lineWidth = 2;
+      sigCtx.lineCap = 'round';
+      sigCtx.strokeStyle = '#0f172a';
+      sigHasInk = false;
+
+      function getPos(e) {
+        const rect = sigCanvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        return {
+          x: (clientX - rect.left) * (sigCanvas.width / rect.width),
+          y: (clientY - rect.top) * (sigCanvas.height / rect.height)
+        };
+      }
+      sigCanvas.onmousedown = sigCanvas.ontouchstart = function (e) {
+        e.preventDefault();
+        sigDrawing = true;
+        const pos = getPos(e);
+        sigCtx.beginPath();
+        sigCtx.moveTo(pos.x, pos.y);
+      };
+      sigCanvas.onmousemove = sigCanvas.ontouchmove = function (e) {
+        if (!sigDrawing) return;
+        e.preventDefault();
+        const pos = getPos(e);
+        sigCtx.lineTo(pos.x, pos.y);
+        sigCtx.stroke();
+        sigHasInk = true;
+      };
+      sigCanvas.onmouseup = sigCanvas.ontouchend = sigCanvas.onmouseleave = function () {
+        sigDrawing = false;
+      };
+    }
+
+    function clearSignature() {
+      if (sigCtx && sigCanvas) {
+        sigCtx.clearRect(0, 0, sigCanvas.width, sigCanvas.height);
+        sigHasInk = false;
+      }
+    }
+
+    function captureGPS() {
+      if (!navigator.geolocation) {
+        showToast('Geolocation not supported.', 'error');
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(
+        function (pos) {
+          document.getElementById('visitGps').value = pos.coords.latitude.toFixed(5) + ', ' + pos.coords.longitude.toFixed(5);
+          showToast('GPS captured!');
+        },
+        function () { showToast('Could not get GPS location.', 'error'); }
+      );
+    }
+
+    function handleVisitPhoto(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        currentVisitPhotoData = e.target.result;
+        document.getElementById('visitPhotoImg').src = currentVisitPhotoData;
+        document.getElementById('visitPhotoPreview').classList.remove('hidden');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function toggleChargeSection() {
+      const show = document.getElementById('visitChargeable').checked;
+      document.getElementById('chargeSection').classList.toggle('hidden', !show);
+      recalcVisitTotals();
+    }
+
+    function onVisitTicketSelect() {
+      const tid = document.getElementById('visitTicketSelect').value;
+      const t = state.tickets.find(function (x) { return x.id === tid; });
+      if (t) {
+        document.getElementById('visitCustomer').value = t.customer;
+        document.getElementById('visitPhone').value = t.phone;
+        document.getElementById('visitAddress').value = t.address || '';
+        document.getElementById('visitTech').value = t.tech;
+        if (t.product && !document.getElementById('visitWorkDone').value.trim()) {
+          document.getElementById('visitWorkDone').value = 'Product / Equipment: ' + t.product + '\n';
+        }
+      }
+    }
+
+    function openVisitModal(visitId, prefillTicketId) {
+      refreshAllDatalists();
+      currentVisitPhotoData = '';
+      document.getElementById('visitPhotoPreview').classList.add('hidden');
+      document.getElementById('chargeItemsContainer').innerHTML = '';
+      const tSel = document.getElementById('visitTicketSelect');
+      tSel.innerHTML = '<option value="">— Direct / Walk-in Visit —</option>' + state.tickets.map(function (t) {
+        return '<option value="' + t.id + '">' + escapeHtml(t.id + ' — ' + t.customer) + '</option>';
+      }).join('');
+      document.getElementById('catalogQuickSelect').innerHTML = state.products.map(function (p) {
+        return '<option value="' + p.id + '">' + escapeHtml(p.name) + (p.hsn ? ' [HSN: ' + escapeHtml(p.hsn) + ']' : '') + ' — ' + formatINR(p.rate) + '</option>';
+      }).join('');
+
+      if (visitId) {
+        const v = state.visits.find(function (x) { return x.id === visitId; });
+        if (!v) return;
+        document.getElementById('visitModalTitle').textContent = 'Edit Visit (' + (v.reportNumber || v.invoiceNumber || v.id) + ')';
+        document.getElementById('visitId').value = v.id;
+        document.getElementById('visitReportNumber').value = v.reportNumber || nextReportNumber();
+        document.getElementById('visitInvoiceNumber').value = v.invoiceNumber || nextInvoiceNumber();
+        tSel.value = v.ticketId || '';
+        document.getElementById('visitDate').value = v.date;
+        document.getElementById('visitStartTime').value = v.startTime || '';
+        document.getElementById('visitEndTime').value = v.endTime || '';
+        document.getElementById('visitWorkStatus').value = v.workStatus || 'Work Done';
+        document.getElementById('visitCustomer').value = v.customer;
+        document.getElementById('visitPhone').value = v.phone;
+        document.getElementById('visitAddress').value = v.address || '';
+        document.getElementById('visitGstin').value = v.gstin || '';
+        document.getElementById('visitTech').value = v.tech;
+        document.getElementById('visitWorkDone').value = v.workDone;
+        document.getElementById('visitPartsNeeded').value = v.partsNeeded || '';
+        document.getElementById('visitGps').value = v.gps || '';
+        document.getElementById('visitChargeable').checked = !!v.chargeable;
+        document.getElementById('visitGstToggle').checked = !!v.applyGst;
+        document.getElementById('visitPaidAmount').value = v.paid || 0;
+        document.getElementById('visitPaymentMode').value = v.paymentMode || 'UPI';
+        document.getElementById('visitPaymentStatus').value = v.paymentStatus || 'Paid';
+        (v.items || []).forEach(function (it) { addChargeRow(it.desc, it.amount, it.type, it.warranty || '', it.hsn || '', it.serial || ''); });
+      } else {
+        document.getElementById('visitModalTitle').textContent = 'Log Field Visit & Billing';
+        document.getElementById('visitForm').reset();
+        document.getElementById('visitId').value = '';
+        document.getElementById('visitReportNumber').value = nextReportNumber();
+        document.getElementById('visitInvoiceNumber').value = nextInvoiceNumber();
+        document.getElementById('visitDate').value = new Date().toISOString().split('T')[0];
+        const now = new Date();
+        document.getElementById('visitStartTime').value = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+        document.getElementById('visitEndTime').value = '';
+        document.getElementById('visitWorkStatus').value = 'Work Done';
+        document.getElementById('visitPartsNeeded').value = '';
+        document.getElementById('visitTech').value = isAdmin() ? (state.technicians[0] || 'Parth') : currentUser.name;
+        document.getElementById('visitChargeable').checked = false;
+        document.getElementById('visitGstToggle').checked = false;
+        if (isAdmin()) {
+          addChargeRow('Travelling & Site Visit Charge', 300, 'Service', '');
+        }
+        if (prefillTicketId) {
+          tSel.value = prefillTicketId;
+          onVisitTicketSelect();
+        }
+      }
+      // Only Owner and Manager can manage billing/invoicing
+      const chargeBox = document.getElementById('visitChargeable').closest('.p-3\\.5');
+      if (chargeBox) chargeBox.classList.toggle('hidden', !isAdmin());
+      toggleChargeSection();
+      openModal('visitModal');
+    }
+
+    function addChargeRow(desc, amount, type, warranty, hsn, serial) {
+      const row = document.createElement('div');
+      row.className = 'charge-row grid grid-cols-12 gap-1.5 items-center';
+      row.innerHTML =
+        '<div class="col-span-4 space-y-1">' +
+          '<input type="text" placeholder="Item / Service" value="' + escapeHtml(desc) + '" class="w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs charge-desc" />' +
+          '<div class="flex items-center gap-1">' +
+            '<input type="text" placeholder="Serial No. (Optional)" value="' + escapeHtml(serial || '') + '" class="w-full min-w-0 rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-[10px] font-mono charge-serial" />' +
+            '<button type="button" onclick="openBarcodeScanner(this, \'.charge-serial\')" class="shrink-0 px-1.5 py-1 rounded-md bg-slate-800 text-white text-[10px] hover:bg-slate-900" title="Scan Serial"><i class="fa-solid fa-barcode"></i></button>' +
+          '</div>' +
+        '</div>' +
+        '<input type="text" placeholder="HSN/SAC" value="' + escapeHtml(hsn || '') + '" class="col-span-2 rounded-lg border border-slate-300 bg-white px-1.5 py-1.5 text-[11px] font-mono uppercase charge-hsn" />' +
+        '<select class="col-span-2 rounded-lg border border-slate-300 bg-white px-1 py-1.5 text-[10px] charge-type">' +
+          '<option' + (type === 'Parts' || type === 'Product' ? ' selected' : '') + '>Parts</option>' +
+          '<option' + (type === 'Service' ? ' selected' : '') + '>Service</option>' +
+          '<option' + (type === 'Repair' ? ' selected' : '') + '>Repair</option>' +
+          '<option' + (type === 'Other' ? ' selected' : '') + '>Other</option>' +
+        '</select>' +
+        '<input type="text" placeholder="Warranty" value="' + escapeHtml(warranty) + '" class="col-span-1 rounded-lg border border-slate-300 bg-white px-1 py-1.5 text-[10px] charge-warranty" />' +
+        '<input type="number" min="0" value="' + (amount || 0) + '" oninput="recalcVisitTotals()" class="col-span-2 rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs font-semibold charge-amt" />' +
+        '<button type="button" onclick="this.parentElement.remove(); recalcVisitTotals();" class="col-span-1 text-red-500 font-bold text-sm">&times;</button>';
+      document.getElementById('chargeItemsContainer').appendChild(row);
+      recalcVisitTotals();
+    }
+
+    function getChargeTotal() {
+      let t = 0;
+      document.querySelectorAll('.charge-amt').forEach(function (inp) { t += Number(inp.value) || 0; });
+      return t;
+    }
+
+    function onPaymentStatusChange() {
+      const st = document.getElementById('visitPaymentStatus').value;
+      const subtotal = getChargeTotal();
+      const applyGst = document.getElementById('visitGstToggle').checked;
+      const total = subtotal + (applyGst ? Math.round(subtotal * 0.18) : 0);
+      if (st === 'Paid') document.getElementById('visitPaidAmount').value = total;
+      if (st === 'Pending') document.getElementById('visitPaidAmount').value = 0;
+      recalcVisitTotals();
+    }
+
+    function recalcVisitTotals() {
+      const chargeable = document.getElementById('visitChargeable').checked;
+      const subtotal = chargeable ? getChargeTotal() : 0;
+      const applyGst = chargeable && document.getElementById('visitGstToggle').checked;
+      const cgst = applyGst ? Math.round(subtotal * 0.09) : 0;
+      const sgst = applyGst ? Math.round(subtotal * 0.09) : 0;
+      const total = subtotal + cgst + sgst;
+      const paid = chargeable ? (Number(document.getElementById('visitPaidAmount').value) || 0) : 0;
+      const balance = Math.max(0, total - paid);
+      document.getElementById('visitSubtotalDisplay').textContent = formatINR(subtotal);
+      document.getElementById('visitTaxSummary').classList.toggle('hidden', !applyGst);
+      document.getElementById('visitCgstDisplay').textContent = formatINR(cgst);
+      document.getElementById('visitSgstDisplay').textContent = formatINR(sgst);
+      document.getElementById('visitTotalDisplay').textContent = formatINR(total);
+      document.getElementById('visitBalanceDisplay').textContent = 'Due: ' + formatINR(balance);
+    }
+
+    document.getElementById('visitForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const existingId = document.getElementById('visitId').value;
+      const id = existingId || 'VIS-' + Math.floor(1000 + Math.random() * 9000);
+      const chargeable = document.getElementById('visitChargeable').checked;
+      const items = [];
+      if (chargeable) {
+        document.querySelectorAll('.charge-row').forEach(function (r) {
+          const desc = r.querySelector('.charge-desc').value.trim();
+          const hsnEl = r.querySelector('.charge-hsn');
+          const hsn = hsnEl ? hsnEl.value.trim().toUpperCase() : '';
+          const type = r.querySelector('.charge-type').value;
+          const warranty = r.querySelector('.charge-warranty').value.trim();
+          const serialEl = r.querySelector('.charge-serial');
+          const serial = serialEl ? serialEl.value.trim() : '';
+          const amount = Number(r.querySelector('.charge-amt').value) || 0;
+          if (desc || amount > 0) items.push({ desc: desc, hsn: hsn, type: type, warranty: warranty, serial: serial, amount: amount });
+        });
+      }
+      const subtotal = chargeable ? items.reduce(function (s, i) { return s + i.amount; }, 0) : 0;
+      const applyGst = chargeable && document.getElementById('visitGstToggle').checked;
+      const cgst = applyGst ? Math.round(subtotal * 0.09) : 0;
+      const sgst = applyGst ? Math.round(subtotal * 0.09) : 0;
+      const total = subtotal + cgst + sgst;
+      const paid = chargeable ? (Number(document.getElementById('visitPaidAmount').value) || 0) : 0;
+      const existing = state.visits.find(function (x) { return x.id === id; });
+
+      const data = {
+        id: id,
+        reportNumber: document.getElementById('visitReportNumber').value || nextReportNumber(),
+        invoiceNumber: document.getElementById('visitInvoiceNumber').value,
+        ticketId: document.getElementById('visitTicketSelect').value,
+        date: document.getElementById('visitDate').value,
+        startTime: document.getElementById('visitStartTime').value,
+        endTime: document.getElementById('visitEndTime').value,
+        workStatus: document.getElementById('visitWorkStatus').value || 'Work Done',
+        partsNeeded: document.getElementById('visitPartsNeeded').value.trim(),
+        customer: document.getElementById('visitCustomer').value.trim(),
+        phone: document.getElementById('visitPhone').value.trim(),
+        address: document.getElementById('visitAddress').value.trim(),
+        gstin: document.getElementById('visitGstin').value.trim(),
+        tech: document.getElementById('visitTech').value,
+        workDone: document.getElementById('visitWorkDone').value.trim(),
+        gps: document.getElementById('visitGps').value.trim(),
+        photo: currentVisitPhotoData || (existing && existing.photo) || '',
+        signature: sigHasInk && sigCanvas ? sigCanvas.toDataURL('image/png') : ((existing && existing.signature) || ''),
+        chargeable: chargeable,
+        items: items,
+        applyGst: applyGst,
+        subtotal: subtotal,
+        cgst: cgst,
+        sgst: sgst,
+        total: total,
+        paid: paid,
+        balance: Math.max(0, total - paid),
+        paymentMode: document.getElementById('visitPaymentMode').value,
+        paymentStatus: chargeable ? document.getElementById('visitPaymentStatus').value : 'Non-Chargeable'
+      };
+      const idx = state.visits.findIndex(function (x) { return x.id === id; });
+      if (idx >= 0) state.visits[idx] = data;
+      else {
+        state.visits.unshift(data);
+        state.reportSeq = (state.reportSeq || 1) + 1;
+        if (chargeable) state.invoiceSeq = (state.invoiceSeq || 1) + 1;
+      }
+      if (data.ticketId) {
+        const t = state.tickets.find(function (x) { return x.id === data.ticketId; });
+        if (t) t.status = (data.workStatus === 'Work Done' || data.workStatus === 'Replaced / Installed') ? 'Completed' : 'In Progress';
+      }
+      saveState();
+      closeModal('visitModal');
+      if (activeTab === 'visits') renderVisits();
+      if (activeTab === 'tickets') renderTickets();
+      if (activeTab === 'dashboard') renderDashboard();
+      showToast('Visit log ' + (data.reportNumber || data.id) + ' saved.');
+    });
+
+    function deleteVisit(id) {
+      state.visits = state.visits.filter(function (v) { return v.id !== id; });
+      saveState();
+      renderVisits();
+      showToast('Visit deleted.', 'info');
+    }
+
+    function openReportModal(visitId, mode) {
+      const v = state.visits.find(function (x) { return x.id === visitId; });
+      if (!v) return;
+      const isInvoiceMode = (mode === 'invoice') && v.chargeable;
+      const logo = state.customLogo ? '<img src="' + state.customLogo + '" class="h-12 w-auto object-contain" alt="Logo" />' : getDefaultSvgLogo('h-12');
+      const rows = (v.items || []).map(function (it) {
+        return '<tr><td class="border border-slate-200 px-3 py-2">' + escapeHtml(it.desc) + (it.serial ? '<div class="text-[10px] font-mono text-slate-500">S/N: ' + escapeHtml(it.serial) + '</div>' : '') + '</td>' +
+          '<td class="border border-slate-200 px-2 py-2 text-center font-mono text-[11px]">' + escapeHtml(it.hsn || '—') + '</td>' +
+          '<td class="border border-slate-200 px-2 py-2">' + escapeHtml(it.type) + '</td>' +
+          '<td class="border border-slate-200 px-2 py-2 text-center">' + escapeHtml(it.warranty || '—') + '</td>' +
+          '<td class="border border-slate-200 px-3 py-2 text-right font-semibold">' + formatINR(it.amount) + '</td></tr>';
+      }).join('');
+      const gstRows = v.applyGst
+        ? '<tr><td colspan="4" class="border border-slate-200 px-3 py-1.5 text-right">CGST (9%)</td><td class="border border-slate-200 px-3 py-1.5 text-right">' + formatINR(v.cgst) + '</td></tr>' +
+          '<tr><td colspan="4" class="border border-slate-200 px-3 py-1.5 text-right">SGST (9%)</td><td class="border border-slate-200 px-3 py-1.5 text-right">' + formatINR(v.sgst) + '</td></tr>'
+        : '';
+
+      const docTitle = isInvoiceMode
+        ? (v.applyGst ? 'Tax Invoice' : 'Invoice')
+        : 'Field Service Report';
+      const refLabel = isInvoiceMode ? 'Invoice #:' : 'Report #:';
+      const refValue = isInvoiceMode ? (v.invoiceNumber || v.id) : (v.reportNumber || v.invoiceNumber || v.id);
+      const timeRange = (v.startTime || v.endTime)
+        ? (v.startTime || '—') + ' to ' + (v.endTime || '—')
+        : '';
+
+      document.getElementById('printArea').innerHTML =
+        '<div class="flex items-start justify-between border-b-2 border-[#C8102E] pb-4">' +
+          '<div class="space-y-1">' + logo +
+            '<p class="text-[10px] text-slate-600 max-w-xs">' + COMPANY_INFO.address + '</p>' +
+            '<p class="text-[10px] font-semibold text-slate-700">Ph: ' + COMPANY_INFO.phone + ' &bull; ' + COMPANY_INFO.email + '</p>' +
+            '<p class="text-[10px] font-bold text-slate-800">GSTIN: <span class="font-mono">' + escapeHtml(getCompanyGstin()) + '</span></p>' +
+          '</div>' +
+          '<div class="text-right">' +
+            '<div class="text-sm font-extrabold text-[#C8102E] uppercase">' + docTitle + '</div>' +
+            '<div class="text-[11px] text-slate-600">' + refLabel + ' <strong>' + escapeHtml(refValue) + '</strong></div>' +
+            '<div class="text-[11px] text-slate-600">Date: <strong>' + escapeHtml(v.date) + '</strong></div>' +
+            (timeRange ? '<div class="text-[11px] text-slate-600">Time: <strong>' + escapeHtml(timeRange) + '</strong></div>' : '') +
+            '<div class="mt-1"><span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">' + escapeHtml(v.workStatus || 'Work Done') + '</span></div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="grid grid-cols-2 gap-4 bg-slate-50 p-3 rounded-xl border border-slate-200">' +
+          '<div><div class="text-[10px] font-bold uppercase text-slate-500">Customer</div><div class="font-bold text-slate-900 text-sm">' + escapeHtml(v.customer) + '</div><div>' + escapeHtml(v.phone) + (v.gstin ? ' &bull; GSTIN: ' + escapeHtml(v.gstin) : '') + '</div></div>' +
+          '<div class="text-right"><div class="text-[10px] font-bold uppercase text-slate-500">Service Details</div><div>Tech: <strong>' + escapeHtml(v.tech) + '</strong></div>' + (v.gps ? '<div class="text-[10px] text-slate-500">GPS: ' + escapeHtml(v.gps) + '</div>' : '') + '</div>' +
+        '</div>' +
+        '<div class="p-3 rounded-xl border border-slate-200 bg-white space-y-1.5"><div><strong>Work Done / Service Notes:</strong> ' + escapeHtml(v.workDone) + '</div>' +
+        (v.partsNeeded ? '<div class="text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5"><strong>Parts Needed / Recommendations:</strong> ' + escapeHtml(v.partsNeeded) + '</div>' : '') +
+        '</div>' +
+        (isInvoiceMode ? '<table class="w-full border-collapse border border-slate-200 text-xs"><thead><tr class="bg-slate-100"><th class="border border-slate-200 px-3 py-2 text-left">Description</th><th class="border border-slate-200 px-2 py-2 text-center">HSN/SAC</th><th class="border border-slate-200 px-2 py-2 text-left">Type</th><th class="border border-slate-200 px-2 py-2 text-center">Warranty</th><th class="border border-slate-200 px-3 py-2 text-right">Amount</th></tr></thead><tbody>' + rows + '</tbody><tfoot><tr class="bg-slate-50"><td colspan="4" class="border border-slate-200 px-3 py-1.5 text-right font-semibold">Subtotal</td><td class="border border-slate-200 px-3 py-1.5 text-right font-semibold">' + formatINR(v.subtotal || v.total) + '</td></tr>' + gstRows + '<tr class="bg-slate-100 font-bold"><td colspan="4" class="border border-slate-200 px-3 py-2 text-right">Grand Total</td><td class="border border-slate-200 px-3 py-2 text-right">' + formatINR(v.total) + '</td></tr><tr><td colspan="4" class="border border-slate-200 px-3 py-2 text-right">Paid (' + escapeHtml(v.paymentMode) + ')</td><td class="border border-slate-200 px-3 py-2 text-right text-emerald-700 font-bold">' + formatINR(v.paid) + '</td></tr><tr><td colspan="4" class="border border-slate-200 px-3 py-2 text-right font-bold">Balance Due</td><td class="border border-slate-200 px-3 py-2 text-right font-extrabold ' + (v.balance > 0 ? 'text-red-700' : 'text-emerald-700') + '">' + formatINR(v.balance) + '</td></tr></tfoot></table>' : '') +
+        '<div class="grid grid-cols-2 gap-4 pt-3"><div class="text-center">' + (v.photo ? '<img src="' + v.photo + '" class="max-h-24 mx-auto rounded-lg border mb-1" />' : '<div class="h-14 border border-dashed rounded-lg flex items-center justify-center text-[10px] text-slate-400">No Photo</div>') + '<div class="text-[10px] text-slate-500">Site Photo</div></div>' +
+        '<div class="text-center">' + (v.signature ? '<img src="' + v.signature + '" class="max-h-16 mx-auto border-b border-slate-400 mb-1" />' : '<div class="h-14 border-b border-slate-300"></div>') + '<div class="text-[10px] text-slate-500">Customer Signature</div></div></div>';
+
+      document.getElementById('reportWhatsAppBtn').onclick = function () {
+        const msg = isInvoiceMode
+          ? 'Shakti Infotech Invoice (' + (v.invoiceNumber || v.id) + ') Total: ' + formatINR(v.total) + ', Paid: ' + formatINR(v.paid) + ', Due: ' + formatINR(v.balance)
+          : 'Shakti Infotech Service Report (' + (v.reportNumber || v.id) + ') — Date: ' + v.date + (timeRange ? ' (' + timeRange + ')' : '') + ', Status: ' + (v.workStatus || 'Work Done') + ', Tech: ' + v.tech + '. Work Done: ' + v.workDone + (v.partsNeeded ? '. Parts Needed: ' + v.partsNeeded : '');
+        openWhatsApp(v.phone, msg);
+      };
+      openModal('reportModal');
+    }
+
+    function openMakeInvoice(visitId) {
+      if (!isAdmin()) {
+        showToast('Only Owner or Manager can create invoices.', 'error');
+        return;
+      }
+      openVisitModal(visitId);
+      const chk = document.getElementById('visitChargeable');
+      if (chk && !chk.checked) {
+        chk.checked = true;
+        if (!document.querySelectorAll('.charge-row').length) {
+          addChargeRow('Service Charge', 300, 'Service', '');
+        }
+        toggleChargeSection();
+      }
+    }
+
+    function renderVisits() {
+      const q = document.getElementById('visitSearch').value.toLowerCase();
+      const pf = document.getElementById('visitPaymentFilter').value;
+      const list = state.visits.filter(function (v) {
+        const matchRole = isAdmin() || v.tech === currentUser.name;
+        return matchRole && (v.invoiceNumber + ' ' + v.customer + ' ' + v.workDone).toLowerCase().includes(q) && (pf === 'ALL' || v.paymentStatus === pf);
+      });
+      document.getElementById('visitsList').innerHTML = list.length ? list.map(function (v) {
+        const statusLabel = v.chargeable ? v.paymentStatus : 'Report Only';
+        const statusCls = v.chargeable
+          ? (v.balance > 0 ? 'bg-red-100 text-red-700' : 'bg-emerald-100 text-emerald-800')
+          : 'bg-blue-100 text-blue-800';
+        return '<div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex flex-col justify-between gap-3">' +
+          '<div><div class="flex items-start justify-between gap-2"><div><span class="text-[10px] font-bold text-slate-400">' + escapeHtml(v.reportNumber || v.invoiceNumber || v.id) + ' &bull; ' + escapeHtml(v.date) + (v.startTime ? ' (' + escapeHtml(v.startTime) + (v.endTime ? '–' + escapeHtml(v.endTime) : '') + ')' : '') + '</span>' +
+          '<h4 class="font-bold text-slate-900 text-sm">' + escapeHtml(v.customer) + '</h4><p class="text-[11px] text-slate-500">Tech: ' + escapeHtml(v.tech) + ' &bull; <strong class="text-slate-700">' + escapeHtml(v.workStatus || 'Work Done') + '</strong></p></div>' +
+          '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold ' + statusCls + '">' + escapeHtml(statusLabel) + '</span></div>' +
+          '<p class="text-xs text-slate-700 mt-2">' + escapeHtml(v.workDone) + '</p>' +
+          (v.partsNeeded ? '<p class="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-2 py-1 mt-1.5"><strong>Parts Needed:</strong> ' + escapeHtml(v.partsNeeded) + '</p>' : '') +
+          (v.chargeable ? '<div class="text-xs font-extrabold text-slate-900 mt-1">' + formatINR(v.total) + (v.balance > 0 ? ' <span class="text-red-600 font-bold">(Due ' + formatINR(v.balance) + ')</span>' : '') + '</div>' : '') + '</div>' +
+          '<div class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-100">' +
+          '<button type="button" onclick="openReportModal(\'' + v.id + '\', \'report\')" class="px-2.5 py-1.5 rounded-lg bg-blue-600 text-white text-[11px] font-semibold"><i class="fa-solid fa-file-pdf"></i> Report PDF</button>' +
+          (v.chargeable && isAdmin() ? '<button type="button" onclick="openReportModal(\'' + v.id + '\', \'invoice\')" class="px-2.5 py-1.5 rounded-lg brand-bg-green text-white text-[11px] font-semibold"><i class="fa-solid fa-receipt"></i> Invoice PDF</button>' : '') +
+          (isAdmin() && !v.chargeable ? '<button type="button" onclick="openMakeInvoice(\'' + v.id + '\')" class="px-2.5 py-1.5 rounded-lg bg-amber-500 text-white text-[11px] font-semibold"><i class="fa-solid fa-file-invoice-dollar"></i> Make Invoice</button>' : '') +
+          '<button type="button" onclick="openVisitModal(\'' + v.id + '\')" class="px-2 py-1.5 rounded-lg border border-slate-200 text-slate-600 text-[11px] ml-auto"><i class="fa-solid fa-pen"></i></button>' +
+          (isAdmin() ? '<button type="button" onclick="deleteVisit(\'' + v.id + '\')" class="px-2 py-1.5 rounded-lg border border-red-200 text-red-600 text-[11px]"><i class="fa-solid fa-trash"></i></button>' : '') +
+          '</div></div>';
+      }).join('') : '<div class="col-span-full text-center py-10 text-slate-400 text-xs">No visits logged yet.</div>';
+    }
+
+    // ==================== SETTINGS, EXPORT & BACKUP ====================
+    function renderSettings() {
+      renderLogos();
+      const gInp = document.getElementById('settingCompanyGstin');
+      const pInp = document.getElementById('settingCompanyPhone');
+      const eInp = document.getElementById('settingCompanyEmail');
+      if (gInp) gInp.value = getCompanyGstin();
+      if (pInp) pInp.value = COMPANY_INFO.phone;
+      if (eInp) eInp.value = COMPANY_INFO.email;
+    }
+
+    function exportCSV(key) {
+      const rows = state[key] || [];
+      if (!rows.length) { showToast('No data to export.', 'info'); return; }
+      const headers = Object.keys(rows[0]).filter(function (k) { return k !== 'photo' && k !== 'signature'; });
+      const csv = [headers.join(',')].concat(rows.map(function (r) {
+        return headers.map(function (h) {
+          const val = typeof r[h] === 'object' ? JSON.stringify(r[h]) : String(r[h] == null ? '' : r[h]);
+          return '"' + val.replace(/"/g, '""') + '"';
+        }).join(',');
+      })).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'shakti-infotech-' + key + '.csv';
+      a.click();
+      showToast('Exported ' + key + '.csv');
+    }
+
+    function exportJSONBackup() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'shakti-infotech-backup-' + new Date().toISOString().split('T')[0] + '.json';
+      a.click();
+      showToast('JSON backup downloaded.');
+    }
+
+    function importJSONBackup(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        try {
+          state = Object.assign(getDefaultState(), JSON.parse(e.target.result));
+          saveState();
+          renderSettings();
+          showToast('Backup restored successfully!');
+        } catch (err) {
+          showToast('Invalid JSON backup file.', 'error');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function resetDemoData() {
+      localStorage.removeItem(STORAGE_KEY);
+      state = getDefaultState();
+      saveState();
+      renderSettings();
+      showToast('All data reset to demo defaults.', 'info');
+    }
+
+    function clearAllBusinessData() {
+      state.leads = [];
+      state.quotations = [];
+      state.customers = [];
+      state.tickets = [];
+      state.visits = [];
+      state.quoteSeq = 1;
+      state.reportSeq = 1;
+      state.invoiceSeq = 1;
+      selectedCustomerId = null;
+      saveState();
+      refreshAllDatalists();
+      renderSettings();
+      showToast('All business data cleared! Starting fresh from empty.');
+    }
+
+    // ==================== AUTH, NAVIGATION & HELPERS ====================
+    function getAmcStatus(expiryDate) {
+      if (!expiryDate) return { label: 'No AMC', cls: 'bg-slate-100 text-slate-600' };
+      const diff = Math.ceil((new Date(expiryDate).getTime() - Date.now()) / 86400000);
+      if (diff < 0) return { label: 'Expired', cls: 'bg-red-100 text-red-700' };
+      if (diff <= 30) return { label: 'Expiring (' + diff + 'd)', cls: 'bg-amber-100 text-amber-800' };
+      return { label: 'Active', cls: 'bg-emerald-100 text-emerald-800' };
+    }
+
+    function autofillFromCustomer(nameId, phoneId, addrId, gstinId) {
+      const nameVal = (document.getElementById(nameId)?.value || '').trim().toLowerCase();
+      if (!nameVal) return;
+      const c = state.customers.find(function (x) { return x.name.toLowerCase() === nameVal; });
+      if (!c) return;
+      if (phoneId && document.getElementById(phoneId)) document.getElementById(phoneId).value = c.phone || '';
+      if (addrId && document.getElementById(addrId)) document.getElementById(addrId).value = c.address || '';
+      if (gstinId && document.getElementById(gstinId)) document.getElementById(gstinId).value = c.gstin || '';
+    }
+
+    function quickAddCatalogCharge() {
+      const pid = document.getElementById('catalogQuickSelect').value;
+      const p = state.products.find(function (x) { return x.id === pid; });
+      if (p) addChargeRow(p.name, p.rate, p.type === 'Product' ? 'Parts' : p.type, p.type === 'Product' ? '1 Year' : '', p.hsn || '', '');
+    }
+
+    function renderNav() {
+      const adminTabs = [
+        { id: 'dashboard', label: 'Dashboard', icon: 'fa-chart-pie' },
+        { id: 'leads', label: 'Leads', icon: 'fa-filter' },
+        { id: 'quotations', label: 'Quotations', icon: 'fa-file-invoice' },
+        { id: 'customers', label: 'AMC', icon: 'fa-shield-halved' },
+        { id: 'customer-detail', label: 'Customer Details', icon: 'fa-address-card' },
+        { id: 'products', label: 'Products & Services', icon: 'fa-boxes-stacked' },
+        { id: 'tickets', label: 'Tickets', icon: 'fa-ticket' },
+        { id: 'visits', label: 'Visits & Billing', icon: 'fa-clipboard-check' },
+        { id: 'settings', label: 'Settings', icon: 'fa-gear' }
+      ];
+      const techTabs = [
+        { id: 'tickets', label: 'Tickets', icon: 'fa-ticket' },
+        { id: 'visits', label: 'Visits & Reports', icon: 'fa-clipboard-check' },
+        { id: 'customers', label: 'AMC', icon: 'fa-shield-halved' },
+        { id: 'customer-detail', label: 'Customer Details', icon: 'fa-address-card' }
+      ];
+      const tabs = isAdmin() ? adminTabs : techTabs;
+      const navEl = document.getElementById('navTabs');
+      if (navEl) {
+        navEl.innerHTML = tabs.map(function (t) {
+          const active = activeTab === t.id;
+          return '<button type="button" onclick="switchTab(\'' + t.id + '\')" class="px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition ' +
+            (active ? 'brand-bg-green text-white shadow-sm' : 'text-slate-600 hover:bg-slate-200/70 hover:text-slate-900') + '">' +
+            '<i class="fa-solid ' + t.icon + ' text-[11px]"></i> ' + t.label + '</button>';
+        }).join('');
+      }
+
+      const mobTabs = isAdmin()
+        ? [
+            { id: 'dashboard', label: 'Home', icon: 'fa-chart-pie' },
+            { id: 'quotations', label: 'Quotes', icon: 'fa-file-invoice' },
+            { id: 'tickets', label: 'Tickets', icon: 'fa-ticket' },
+            { id: 'visits', label: 'Visits', icon: 'fa-clipboard-check' },
+            { id: 'customer-detail', label: 'Clients', icon: 'fa-address-card' }
+          ]
+        : [
+            { id: 'tickets', label: 'Tickets', icon: 'fa-ticket' },
+            { id: 'visits', label: 'Visits', icon: 'fa-clipboard-check' },
+            { id: 'customers', label: 'AMC', icon: 'fa-shield-halved' },
+            { id: 'customer-detail', label: 'Clients', icon: 'fa-address-card' }
+          ];
+      const mobEl = document.getElementById('mobileBottomNav');
+      if (mobEl) {
+        mobEl.innerHTML = mobTabs.map(function (t) {
+          const active = activeTab === t.id;
+          return '<button type="button" onclick="switchTab(\'' + t.id + '\')" class="flex-1 flex flex-col items-center justify-center py-1 rounded-xl text-[10px] font-bold ' +
+            (active ? 'brand-text-green' : 'text-slate-500') + '">' +
+            '<i class="fa-solid ' + t.icon + ' text-base mb-0.5"></i>' + t.label + '</button>';
+        }).join('');
+      }
+    }
+
+    document.getElementById('loginForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const userKey = document.getElementById('loginUser').value.trim().toLowerCase();
+      const passVal = document.getElementById('loginPass').value;
+      const errEl = document.getElementById('loginError');
+      const acc = USERS[userKey];
+      if (!acc || acc.pass !== passVal) {
+        errEl.textContent = 'Invalid username or password. Please try again.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      errEl.classList.add('hidden');
+      currentUser = Object.assign({ username: userKey }, acc);
+      document.getElementById('userBadgeName').textContent = currentUser.name + ' (' + currentUser.role + ')';
+      document.getElementById('loginScreen').classList.add('hidden');
+      document.getElementById('appShell').classList.remove('hidden');
+      renderLogos();
+      refreshAllDatalists();
+      switchTab(isAdmin() ? 'dashboard' : 'tickets');
+      showToast('Welcome, ' + currentUser.name + '!');
+    });
+
+    function logout() {
+      currentUser = null;
+      document.getElementById('appShell').classList.add('hidden');
+      document.getElementById('loginScreen').classList.remove('hidden');
+      document.getElementById('loginForm').reset();
+      document.getElementById('loginError').classList.add('hidden');
+    }
+
+    // ==================== INITIALIZE ====================
+    window.onload = function () {
+      renderLogos();
+      refreshAllDatalists();
+    };
+  </script>
+</body>
+</html>
